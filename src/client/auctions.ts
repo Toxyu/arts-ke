@@ -45,7 +45,7 @@ document.addEventListener("submit",async event=>{
  try{
   const client=await getSupabase();const {data:{user}}=await client.auth.getUser();
   if(!user){location.assign("/auth.html?mode=login&next=%2Fauctions.html");return;}
-  const result=await apiRequest<ApiEnvelope<{bid_id:string}>>("/api/v1/bids",{method:"POST",body:JSON.stringify({auction_id:id,amount_minor:Math.round(amount*100)})});
+  const result=await apiRequest<ApiEnvelope<{bid_id:string}>>("/api/v1/auctions",{method:"POST",body:JSON.stringify({action:"bid",auction_id:id,amount_minor:Math.round(amount*100)})});
   toast("Bid accepted and recorded. Reference "+String(result.data.bid_id).slice(0,8).toUpperCase()+".");
   await load();
  }catch(error){toast(error instanceof Error?error.message:"Bid could not be placed.");}
