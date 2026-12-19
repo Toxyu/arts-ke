@@ -50,6 +50,11 @@ export function enforceOrigin(req: ApiRequest, res: ApiResponse): boolean {
   res.setHeader("Vary", "Origin");
   return true;
 }
+export function bearerToken(req: ApiRequest): string | null {
+  const value = header(req, "authorization");
+  const match = /^Bearer\\s+([^\\s]+)$/i.exec(value);
+  return match?.[1] ?? null;
+}
 export interface SupabasePublicConfig { url: string; key: string; }
 export function getSupabasePublicConfig(): SupabasePublicConfig | null {
   const rawUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;

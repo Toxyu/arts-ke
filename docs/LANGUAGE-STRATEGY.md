@@ -41,3 +41,13 @@ The percentages are a target mix for maintained executable code, not a claim abo
 ## Release safety
 
 The Python quality tool consumes a redacted JSON export only. It does not connect to production, hold credentials, publish artworks or change database records. New Python runtime services require a separate deployment, observability, authentication, data-access and rollback review.
+
+
+## Source-layout migration update
+
+- Extracted inline styles into src/styles/home.css, category.css, account.css, and auth.css.
+- Extracted page controllers into src/client/home.js, category.js, account.js, and auth.js while preserving the existing HTML routes and page interactions.
+- Migrated the Vercel API endpoints for artist-interest, artwork catalogue, auth configuration, checkout, and payment readiness from JavaScript to typed TypeScript handlers.
+- Moved their API contract tests to TypeScript test files and retained the independent Python quality test suite.
+- Shared server-only request, origin, security-header, and Supabase configuration helpers live in src/server/http.ts.
+- The browser modules remain JavaScript during this safe extraction step. Their migration to TypeScript is a separate incremental change; the 50/20/15/10/5 source allocation remains a target, not a measured current state.
