@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-const allowedOrigins = new Set(["https://artske.vercel.app","https://arts-ke.vercel.app","https://arts-ke-git-feature-arts-ke-redesign-mycogoldafrica.vercel.app"]);
+const allowedOrigins = new Set(["https://artske.vercel.app","https://arts-ke.vercel.app"]);
 const roles = new Set(["Artist / creator","Collector / buyer","Interested in auctions","Gallery / organisation"]);
 const baseHeaders = {"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 function reply(status:number, body:Record<string,unknown>, origin?:string|null) {
@@ -19,7 +19,7 @@ Deno.serve(async (req:Request) => {
   if (!req.headers.get("content-type")?.toLowerCase().includes("application/json")) return reply(415,{success:false,error:"Content-Type must be application/json."},origin);
   try {
     const raw=await req.text();
-    if (raw.length>8192) return reply(413,{success:false,error:"Submission is too large."},origin);
+    if (new TextEncoder().encode(raw).byteLength>8192) return reply(413,{success:false,error:"Submission is too large."},origin);
     const body=JSON.parse(raw);
     if (!body || typeof body!=="object" || Array.isArray(body)) return reply(400,{success:false,error:"Invalid submission."},origin);
     if (typeof body.website==="string" && body.website.trim()) return reply(200,{success:true,message:"Thanks, we'll be in touch."},origin);
@@ -34,22 +34,25 @@ Deno.serve(async (req:Request) => {
     const supabaseUrl=Deno.env.get("SUPABASE_URL");
     const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||(Deno.env.get("SUPABASE_SECRET_KEYS")?JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!).default:null);
     if(!supabaseUrl||!serviceKey){console.error("artist-interest: privileged Supabase credentials unavailable");return reply(503,{success:false,error:"Submission service is temporarily unavailable."},origin);}
-    const ip=req.headers.get("x-artske-client-ip")||req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")||"").split(",").at(-1)?.trim()||"unknown";
-    const bytes=new TextEncoder().encode(serviceKey+":"+ip);
+    // Rate-limit by a server-keyed hash of normalized email. Unlike forwarded IP headers,
+    // a caller cannot bypass this by supplying a forged client-IP header.
+    const bytes=new TextEncoder().encode(serviceKey+":"+email);
     const digest=await crypto.subtle.digest("SHA-256",bytes);
-    const ipHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    const identityHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
     const admin=createClient(supabaseUrl,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
-    const {data:permitted,error:rateError}=await admin.rpc("consume_artist_interest_rate_limit",{p_ip_hash:ipHash});
+    const {data:permitted,error:rateError}=await admin.rpc("consume_artist_interest_rate_limit",{p_identity_hash:identityHash});
     if(rateError){console.error("artist-interest: rate-limit RPC failed",rateError.code);return reply(503,{success:false,error:"Submission service is temporarily unavailable."},origin);}
-    if(permitted!==true)return reply(429,{success:false,error:"Too many submissions. Please try again later."},origin);
+    if(permitted!==true)return reply(429,{success:false,error:"Too many submissions for this email address. Please try again later."},origin);
     const {error:insertError}=await admin.from("artist_interests").insert({name,email,role,portfolio_url:portfolio||null});
     if(insertError){console.error("artist-interest: database insert failed",insertError.code);return reply(502,{success:false,error:"We couldn't save your interest right now. Please try again."},origin);}
     const resendKey=Deno.env.get("RESEND_API_KEY"), adminEmail=Deno.env.get("ADMIN_NOTIFICATION_EMAIL"), from=Deno.env.get("RESEND_FROM_EMAIL");
     if(resendKey&&adminEmail&&from){
-      const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${resendKey}`,"Content-Type":"application/json"},body:JSON.stringify({from,to:[adminEmail],subject:"New ARTS KE artist interest",text:["A new artist interest was saved in ARTS KE.",`Name: ${name}`,`Email: ${email}`,`Role: ${role}`,`Portfolio: ${portfolio||"Not provided"}`].join("\n")})});
-      if(!sent.ok)console.error("artist-interest: email notification failed",sent.status);
+      try {
+        const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${resendKey}`,"Content-Type":"application/json"},body:JSON.stringify({from,to:[adminEmail],subject:"New ARTS KE enquiry",text:["A new enquiry was saved in ARTS KE.",`Name: ${name}`,`Email: ${email}`,`Role: ${role}`,`Portfolio: ${portfolio||"Not provided"}`].join("\n")})});
+        if(!sent.ok)console.error("artist-interest: email notification failed",sent.status);
+      } catch(error) { console.error("artist-interest: email notification request failed",error instanceof Error?error.message:"unknown"); }
     }
-    return reply(200,{success:true,message:"Thanks, we'll be in touch."},origin);
+    return reply(200,{success:true,message:"Thanks, your enquiry has been received."},origin);
   } catch(error) {
     console.error("artist-interest: request failed",error instanceof Error?error.message:"unknown");
     return reply(400,{success:false,error:"Invalid request. Please check your details and try again."},origin);
