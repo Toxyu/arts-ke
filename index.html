@@ -29,4 +29,4 @@ function setFilter(f){filter=f;render()}
 function demoSubmit(e){e.preventDefault();toast('Thanks. This preview is not connected to a submission service, so nothing was sent or stored.');e.target.reset()}
 function render(){let p=(location.hash.slice(1)||'home');let fn=p.startsWith('art-')?()=>detail(p.slice(4)):({home,marketplace,sell,request,account,signin,dashboard,artists,auctions,about,help,terms:()=>legal('terms'),privacy:()=>legal('privacy'),contact}[p]||missing);app.innerHTML=fn();window.scrollTo(0,0);document.querySelectorAll('.reveal').forEach(el=>{if(!('IntersectionObserver'in window)){el.classList.add('show');return}new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show')}}),{threshold:.12}).observe(el)})}
 window.addEventListener('hashchange',render);render();
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1"></script><script src="./app.js"></script></body></html>
