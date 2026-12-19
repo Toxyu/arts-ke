@@ -53,7 +53,7 @@ interestForm.addEventListener('submit',async e=>{
   const status=document.getElementById('interestStatus');
   if(button.disabled)return;
   const formData=new FormData(interestForm);
-  const payload={name:String(formData.get('name')||'').trim(),email:String(formData.get('email')||'').trim(),role:String(formData.get('role')||''),portfolio_url:String(formData.get('portfolio_url')||'').trim()||null};
+  const payload={name:String(formData.get('name')||'').trim(),email:String(formData.get('email')||'').trim(),role:String(formData.get('role')||''),portfolio_url:String(formData.get('portfolio_url')||'').trim()||null,website:String(formData.get('website')||'').trim()};
   if(payload.name.length<2||!/^\S+@\S+\.\S+$/.test(payload.email)){toast('Enter a valid name and email address.');return;}
   if(payload.portfolio_url){try{const u=new URL(payload.portfolio_url);if(!['http:','https:'].includes(u.protocol))throw new Error();}catch{toast('Enter a valid portfolio URL, including https://');return;}}
   button.disabled=true;button.textContent='Sending…';status.textContent='Submitting your interest securely…';
