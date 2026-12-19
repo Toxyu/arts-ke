@@ -6,7 +6,7 @@
 - [x] Database-backed rate-limit RPC is installed and callable only by service_role.
 - [x] Supabase Edge Functions `artist-interest` and `artwork-catalogue` are ACTIVE with JWT verification enabled.
 - [x] Vercel proxy uses an encrypted legacy anon JWT as the gateway bearer token; no privileged key is in Vercel frontend variables.
-- [x] Vercel preview deployment for commit `06d10b64cbff99c42c819a80b29459e23eca1adf` reached READY.
+- [x] Vercel preview deployment for commit `84143ec4d5f0d5c37a43d3d2e2bee3c36c5e5bcd` reached READY.
 - [x] Inline browser JavaScript syntax check passed.
 - [x] Hard-coded sample artwork cards and the local-only “Saved to your collection (Demo only)” toast were removed.
 - [x] Discovery now fetches `GET /api/artworks`; only approved artwork attached to a verified artist profile is eligible to appear.
