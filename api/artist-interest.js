@@ -1,6 +1,6 @@
 const crypto = require("node:crypto");
 
-const EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_ROLES = new Set([
   "Artist / creator",
   "Collector / buyer",
@@ -64,7 +64,7 @@ module.exports = async function handler(req, res) {
     }
 
     const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!supabaseUrl || !serviceKey) {
       console.error("artist-interest: server-side Supabase credentials are not configured");
       return res.status(503).json({ success: false, error: "Submission service is temporarily unavailable. Please try again later." });
@@ -108,7 +108,7 @@ module.exports = async function handler(req, res) {
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from, to: [adminEmail], subject: "New ARTS KE artist interest",
-          text: ["A new interest submission was saved to ARTS KE.", `Name: ${name}`, `Email: ${email}`, `Role: ${role}`, `Portfolio: ${portfolio || "Not provided"}`].join("\\n"),
+          text: ["A new interest submission was saved to ARTS KE.", `Name: ${name}`, `Email: ${email}`, `Role: ${role}`, `Portfolio: ${portfolio || "Not provided"}`].join("\n"),
         }),
       });
       if (!emailResponse.ok) console.error("artist-interest: Resend notification failed", emailResponse.status, await emailResponse.text());
