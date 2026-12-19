@@ -30,7 +30,7 @@ function validPatch(input: unknown): ProfilePatch | null {
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   applySecurityHeaders(res);
   if (!enforceOrigin(req, res)) return;
-  if (req.method === "OPTIONS") { res.status(204).json({ success: true }); return; }
+  if (req.method === "OPTIONS") { res.status(200).json({ success: true }); return; }
   if (req.method !== "GET" && req.method !== "PATCH") {
     res.setHeader("Allow", "GET, PATCH, OPTIONS");
     res.status(405).json({ success: false, error: "Method not allowed." });
@@ -61,7 +61,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       const patch = validPatch(req.body);
       if (!patch) { res.status(400).json({ success: false, error: "Invalid profile fields." }); return; }
       method = "PATCH";
-      query += "&";
       body = JSON.stringify({ ...patch, updated_at: new Date().toISOString() });
     }
     const profileResponse = await fetch(config.url + "/rest/v1/profiles" + query, {
