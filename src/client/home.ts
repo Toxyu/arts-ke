@@ -56,8 +56,8 @@ async function loadCatalogue(): Promise<void> {
   }
 }
 function openModal(type: string): void {
-  const titles: Record<string, string> = { artist: "Introduce your work", auction: "Be first to the bidding room" };
-  const descriptions: Record<string, string> = { artist: "Tell us a little about yourself and the work you create. Our team will follow up as artist onboarding opens.", auction: "Our first curated auction is in development. Leave your details to hear when bidding opens." };
+  const titles: Record<string, string> = { artist: "Introduce your work", auction: "Explore the bidding room" };
+  const descriptions: Record<string, string> = { artist: "Tell us a little about yourself and the work you create. Our team will follow up as artist onboarding opens.", auction: "The bidding room is connected. Register your interest while the first curated works are reviewed and scheduled." };
   const roles: Record<string, string> = { artist: "Artist / creator", auction: "Interested in auctions" };
   $("modalTitle").textContent = titles[type] || titles.artist;
   $("modalDesc").textContent = descriptions[type] || descriptions.artist;
