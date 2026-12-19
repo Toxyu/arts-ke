@@ -102,7 +102,7 @@ grid.addEventListener("click", async (event) => {
 });
 $("artistInterestForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = $("artistInterestForm") as HTMLFormElement;
+  const form = $("artistInterestForm") as unknown as HTMLFormElement;
   const button = $("interestSubmit");
   const status = $("interestStatus");
   if (button.disabled) return;

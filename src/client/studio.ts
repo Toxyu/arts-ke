@@ -73,7 +73,7 @@ $("artworkForm").addEventListener("submit", async (event) => {
   if (files.some((file) => !allowedTypes.has(file.type) || file.size > 10 * 1024 * 1024)) { status("artworkStatus", "Images must be JPEG, PNG, WebP or AVIF, each no larger than 10 MB.", "error"); return; }
   const title = $("artworkTitle").value.trim();
   const category = $("artworkCategory").value;
-  if (title.length < 2 || !$<HTMLInputElement>("ownershipDeclaration").checked) { status("artworkStatus", "Enter an artwork title and confirm your ownership or authority to submit this work.", "error"); return; }
+  if (title.length < 2 || !$("ownershipDeclaration").checked) { status("artworkStatus", "Enter an artwork title and confirm your ownership or authority to submit this work.", "error"); return; }
   button.disabled = true; button.textContent = "Uploading securely…";
   const uploadedPaths: string[] = [];
   try {
