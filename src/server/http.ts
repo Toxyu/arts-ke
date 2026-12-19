@@ -52,7 +52,7 @@ export function enforceOrigin(req: ApiRequest, res: ApiResponse): boolean {
 }
 export function bearerToken(req: ApiRequest): string | null {
   const value = header(req, "authorization");
-  const match = /^Bearer\\s+([^\\s]+)$/i.exec(value);
+  const match = /^Bearer\s+([^\s]+)$/i.exec(value);
   return match?.[1] ?? null;
 }
 export interface SupabasePublicConfig { url: string; key: string; }
