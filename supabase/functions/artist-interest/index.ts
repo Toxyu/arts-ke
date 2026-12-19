@@ -40,7 +40,7 @@ Deno.serve(async (req:Request) => {
     const digest=await crypto.subtle.digest("SHA-256",bytes);
     const identityHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
     const admin=createClient(supabaseUrl,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
-    const {data:permitted,error:rateError}=await admin.rpc("consume_artist_interest_rate_limit",{p_identity_hash:identityHash});
+    const {data:permitted,error:rateError}=await admin.rpc("consume_artist_interest_rate_limit",{p_ip_hash:identityHash});
     if(rateError){console.error("artist-interest: rate-limit RPC failed",rateError.code);return reply(503,{success:false,error:"Submission service is temporarily unavailable."},origin);}
     if(permitted!==true)return reply(429,{success:false,error:"Too many submissions for this email address. Please try again later."},origin);
     const {error:insertError}=await admin.from("artist_interests").insert({name,email,role,portfolio_url:portfolio||null});
