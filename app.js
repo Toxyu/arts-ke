@@ -70,7 +70,7 @@
     if(oldRender) oldRender();
     if(page==='account'||page==='signin'||page==='sell') app.innerHTML=page==='account'?accountForm():page==='signin'?signinForm():sellForm();
   };
-  window.removeEventListener('hashchange', oldRender);\n  window.addEventListener('hashchange', window.render);\n  window.addEventListener('hashchange',()=>setTimeout(bind,0));
+  window.removeEventListener('hashchange', oldRender);\n  window.addEventListener('hashchange', window.render);\n  window.removeEventListener('hashchange', oldRender);\n  window.addEventListener('hashchange', window.render);\n  window.addEventListener('hashchange',()=>setTimeout(bind,0));
   function bind(){
     const signup=$('#auth-signup');
     if(signup&&!signup.dataset.bound){signup.dataset.bound='1';signup.addEventListener('submit',async e=>{
