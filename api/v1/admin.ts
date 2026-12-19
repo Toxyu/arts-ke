@@ -29,7 +29,13 @@ export default async function handler(req:ApiRequest,res:ApiResponse):Promise<vo
   const body=req.body as Record<string,unknown>|null,action=body?.action,id=body?.id;
   if(!body||Object.keys(body).some(k=>!["action","id","status"].includes(k))||typeof action!=="string"||!UUID.test(String(id??""))){res.status(400).json({success:false,error:"Invalid moderation action."});return;}
   let url="",patch:Record<string,unknown>={};
-  if(action==="verify_artist"||action==="reject_artist"){url=config.url+"/rest/v1/artist_profiles?user_id=eq."+id;patch={verification_status:action==="verify_artist"?"VERIFIED":"REJECTED"};}
+  if(action==="verify_artist"||action==="reject_artist"){
+   const moderation=await fetch(config.url+"/rest/v1/rpc/moderate_artist_profile",{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+token,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({p_user_id:id,p_verification_status:action==="verify_artist"?"VERIFIED":"REJECTED"}),signal:AbortSignal.timeout(8000)});
+   if(!moderation.ok){res.status(moderation.status===403?403:502).json({success:false,error:"Artist verification could not be updated."});return;}
+   const rows=await moderation.json() as unknown[];
+   if(!Array.isArray(rows)||!rows.length){res.status(404).json({success:false,error:"Artist profile was not found."});return;}
+   res.status(200).json({success:true,data:rows[0]});return;
+  }
   else if(action==="approve_artwork"||action==="reject_artwork"){
    if(action==="approve_artwork"){
     const check=await fetch(config.url+"/rest/v1/artworks?id=eq."+id+"&select=id,artist_profiles!inner(verification_status)",{headers:{apikey:config.key,Authorization:"Bearer "+token,Accept:"application/json"},signal:AbortSignal.timeout(8000)});
