@@ -1,20 +1,30 @@
-# ARTS KE QA — artist interest intake
+# ARTS KE QA — artist intake and catalogue
 
 ## Verified implementation
-- [x] Supabase artist-interest table exists with RLS enabled.
-- [x] Only service_role can manage artist-interest records; anon and authenticated have no table privileges.
-- [x] Database-backed rate-limit RPC is installed and callable by service_role only.
-- [x] Supabase Edge Function `artist-interest` deployed and ACTIVE with JWT verification enabled.
-- [x] Vercel API route is a server-to-server proxy; it does not contain or expose the Supabase secret key.
-- [x] Browser form submits to `POST /api/artist-interest`, with loading, duplicate-submit protection, validation and status messaging.
+- [x] Supabase `artist_interests` table exists with RLS enabled.
+- [x] Public `anon` and `authenticated` roles have no table privileges; the service role manages the intake table.
+- [x] Database-backed rate-limit RPC is installed and callable only by service_role.
+- [x] Supabase Edge Functions `artist-interest` and `artwork-catalogue` are ACTIVE with JWT verification enabled.
+- [x] Vercel proxy uses an encrypted legacy anon JWT as the gateway bearer token; no privileged key is in Vercel frontend variables.
+- [x] Vercel preview deployment for commit `06d10b64cbff99c42c819a80b29459e23eca1adf` reached READY.
+- [x] Inline browser JavaScript syntax check passed.
+- [x] Hard-coded sample artwork cards and the local-only “Saved to your collection (Demo only)” toast were removed.
+- [x] Discovery now fetches `GET /api/artworks`; only approved artwork attached to a verified artist profile is eligible to appear.
+- [x] Artist, collector, auction-interest and gallery forms submit to `POST /api/artist-interest` with loading, duplicate-submit protection, validation and status messaging.
+- [x] Storage bucket `artworks` is private with a 10 MB limit and image MIME allowlist.
 
-## Not yet verified / release blockers
-- [ ] Live browser submission through the deployed Vercel preview and Supabase Edge Function.
-- [ ] Verify a new row from a real test submission and confirm rate limiting returns HTTP 429 after the allowed threshold.
-- [ ] Resend delivery: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `ADMIN_NOTIFICATION_EMAIL` must be configured as Supabase Edge Function secrets before email can be considered live.
-- [ ] Test the preview on a physical Android and iOS device.
-- [ ] Review and merge PR #2 according to repository owner policy, then verify production deployment.
-- [ ] Full artist profiles, artwork publishing, collector authentication, payments and live auctions are separate product work and are not represented as implemented.
+## Live data
+- [x] Current approved artwork count: 0.
+- [x] Current verified artist profile count: 0.
+- The collection should therefore show the honest empty state until actual artist records and approved listings are onboarded.
+
+## Release checks still outstanding
+- [ ] Complete an actual browser POST from the deployed preview and verify its HTTP response and a newly inserted Supabase row. Automated external HTTP testing was not available during this engineering pass.
+- [ ] Exercise the five-per-hour rate limit from a real client and verify HTTP 429.
+- [ ] Configure Resend secrets in Supabase Edge Function settings and verify inbox delivery. Email is not live until this is done.
+- [ ] Test on physical Android and iOS devices.
+- [ ] Owner review and merge PR #2, then verify the production deployment and domain.
+- [ ] Artist registration, artist self-service artwork upload, collector accounts, checkout/payments and live auctions remain separate product features, not completed functionality.
 
 ## QA database record
 A prior QA-only record exists:
