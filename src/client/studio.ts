@@ -66,7 +66,10 @@ async function init(): Promise<void> {
     await loadArtistProfile();
     await loadSubmissions();
     status("studioStatus", "Connected to your authenticated ARTS KE artist workspace.", "ok");
-  } catch (error) { status("studioStatus", error instanceof Error ? error.message : "Artist studio is temporarily unavailable.", "error"); }
+  } catch (error) {
+    $("submissionList").textContent = "Submissions could not be loaded. Check your connection and sign in again if your session has expired.";
+    status("studioStatus", error instanceof Error ? error.message : "Artist studio is temporarily unavailable.", "error");
+  }
 }
 $("artistProfileForm").addEventListener("submit", async (event) => {
   event.preventDefault();
