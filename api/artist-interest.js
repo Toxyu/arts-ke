@@ -1,4 +1,4 @@
-const EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_ROLES = new Set([
   "Artist / creator",
   "Collector / buyer",
@@ -81,7 +81,7 @@ module.exports = async function handler(req, res) {
             `Email: ${email}`,
             `Role: ${role}`,
             `Portfolio: ${portfolio || "Not provided"}`,
-          ].join("\\n"),
+          ].join("\n"),
         }),
       });
       if (!emailResponse.ok) {
