@@ -35,10 +35,31 @@ async function loadArtistProfile(): Promise<void> {
 async function init(): Promise<void> {
   try {
     client = await getSupabase();
-    const { data: { user }, error } = await client.auth.getUser();
+
+    // Read the persisted session first. getUser() without a session returns
+    // AuthSessionMissingError; that is an unauthenticated state, not a studio
+    // initialization failure. getSession() also allows supabase-js to refresh
+    // an expired access token using the persisted refresh token.
+    const { data: { session }, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.access_token) {
+      $("submissionList").textContent = "Sign in to view your artwork submissions.";
+      location.replace("/auth.html?mode=login&next=%2Fstudio.html");
+      return;
+    }
+
+    const { data: { user }, error } = await client.auth.getUser(session.access_token);
     if (error) throw error;
-    if (!user) { location.replace("/auth.html?mode=login&next=%2Fstudio.html"); return; }
-    if (!user.email_confirmed_at) { status("studioStatus", "Confirm your email before creating an artist profile or submitting artwork.", "error"); return; }
+    if (!user) {
+      $("submissionList").textContent = "Your session has expired. Sign in again to view submissions.";
+      location.replace("/auth.html?mode=login&next=%2Fstudio.html");
+      return;
+    }
+    if (!user.email_confirmed_at) {
+      $("submissionList").textContent = "Confirm your email to access artwork submissions.";
+      status("studioStatus", "Confirm your email before creating an artist profile or submitting artwork.", "error");
+      return;
+    }
     currentUserId = user.id;
     $("yearCreated").max = String(new Date().getFullYear());
     $("signedInAs").textContent = user.email || "Signed in";
