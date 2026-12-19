@@ -96,16 +96,45 @@
         const {data:{user},error:authErr}=await supabase.auth.getUser();if(authErr||!user)throw new Error('Please sign in before submitting artwork.');
         const files=Array.from(f.getAll('images')).filter(x=>x instanceof File&&x.size>0);if(!files.length||files.length>5)throw new Error('Choose between 1 and 5 images.');
         for(const file of files){if(!fileExt(file))throw new Error('Only JPG, PNG and WebP images are accepted.');if(file.size>8*1024*1024)throw new Error('Each image must be 8 MB or smaller.');}
-        const artistName=String(f.get('artist_name')).trim();
-        const {error:artistErr}=await supabase.from('artist_profiles').upsert({user_id:user.id,artist_name:artistName,biography:String(f.get('biography')||''),disciplines:[String(f.get('category'))]},{onConflict:'user_id'});
-        if(artistErr)throw artistErr;
+        const artistName=String(f.get('artist_name')||'').trim();
+        const category=String(f.get('category')||'').trim();
+        const title=String(f.get('title')||'').trim();
+        const description=String(f.get('description')||'').trim();
+        const rawYear=String(f.get('year_created')||'').trim();
+        const rawPrice=String(f.get('price_kes')||'').trim();
+        const year=rawYear?Number(rawYear):null;
+        const price=rawPrice?Number(rawPrice):null;
+        if(artistName.length<2||title.length<2||description.length<20)throw new Error('Please provide a valid artist name, artwork title and description (at least 20 characters).');
+        if(rawYear&&(!Number.isInteger(year)||year<1000||year>new Date().getFullYear()))throw new Error('Enter a valid year of creation.');
+        if(rawPrice&&(!Number.isSafeInteger(price)||price<0))throw new Error('Enter a valid whole-number price in KES.');
+        // Select-then-insert/update avoids PostgREST UPSERT requiring INSERT and UPDATE
+        // privileges together on a returning artist profile.
+        const {data:existingArtist,error:artistReadErr}=await supabase.from('artist_profiles').select('user_id').eq('user_id',user.id).maybeSingle();
+        if(artistReadErr)throw artistReadErr;
+        const artistPayload={artist_name:artistName,biography:String(f.get('biography')||'').trim(),disciplines:[category]};
+        const artistWrite=existingArtist
+          ? await supabase.from('artist_profiles').update(artistPayload).eq('user_id',user.id)
+          : await supabase.from('artist_profiles').insert({user_id:user.id,...artistPayload});
+        if(artistWrite.error)throw artistWrite.error;
         const paths=[];
-        for(const file of files){const path=user.id+'/'+crypto.randomUUID()+'.'+fileExt(file);const {error}=await supabase.storage.from('artworks').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)throw error;paths.push(path);}
-        const rawYear=String(f.get('year_created')||'');const rawPrice=String(f.get('price_kes')||'');
-        const {data:art,error:artErr}=await supabase.from('artworks').insert({artist_user_id:user.id,title:String(f.get('title')).trim(),description:String(f.get('description')).trim(),category:String(f.get('category')),medium:String(f.get('medium')||''),dimensions:String(f.get('dimensions')||''),year_created:rawYear?Number(rawYear):null,price_kes:rawPrice?Number(rawPrice):null,image_paths:paths,ownership_declaration:true,status:'DRAFT'}).select('id').single();
-        if(artErr)throw artErr;
-        const {error:submitErr}=await supabase.from('artworks').update({status:'SUBMITTED'}).eq('id',art.id);if(submitErr)throw submitErr;
-        msg.textContent='Your artwork and images are safely stored. Submission received for review.';form.reset();
+        try {
+          for(const file of files){
+            const path=user.id+'/'+crypto.randomUUID()+'.'+fileExt(file);
+            const {error}=await supabase.storage.from('artworks').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+            if(error)throw error;
+            paths.push(path);
+          }
+          const {data:art,error:artErr}=await supabase.from('artworks').insert({artist_user_id:user.id,title,description,category,medium:String(f.get('medium')||'').trim(),dimensions:String(f.get('dimensions')||'').trim(),year_created:year,price_kes:price,image_paths:paths,ownership_declaration:true,status:'DRAFT'}).select('id').single();
+          if(artErr)throw artErr;
+          const {data:submitted,error:submitErr}=await supabase.from('artworks').update({status:'SUBMITTED'}).eq('id',art.id).eq('artist_user_id',user.id).select('id').maybeSingle();
+          if(submitErr)throw submitErr;
+          if(!submitted)throw new Error('The database did not confirm the submission status. Your draft may be available in your dashboard.');
+        } catch(uploadOrInsertError) {
+          if(paths.length) await supabase.storage.from('artworks').remove(paths);
+          throw uploadOrInsertError;
+        }
+        msg.textContent='Your artwork and images are securely stored. Submission received and awaiting ARTS KE review.';
+        form.reset();
       }catch(err){msg.textContent=err?.message||'Something went wrong. Please try again.';}finally{btn.disabled=false;}
     });}
   }
