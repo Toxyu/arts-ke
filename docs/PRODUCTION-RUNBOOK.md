@@ -1,45 +1,54 @@
 # ARTS KE production runbook
 
 ## Runtime topology
-- Vercel serverless API routes: `/api/*`; TypeScript handlers are used for new authenticated server endpoints.
-- Supabase Auth: user identity and session validation.
-- Supabase Postgres: relational data, RLS and transactional integrity.
-- Supabase Edge Functions: server-side catalogue reads, authenticated artwork submission and future verified payment callbacks.
-- Supabase Storage: private artwork originals; short-lived signed URLs for approved public catalogue media.
-- GitHub Actions: TypeScript, Node contract and Python quality gates.
 
-## Health and readiness
-- `GET /api/health` is a non-sensitive liveness/readiness check. It returns 200 only when the Supabase Auth health endpoint responds successfully.
-- `GET /api/payments` reports provider onboarding status, not transaction capability.
-- `POST /api/checkout` remains disabled (503) until provider onboarding, order creation, payment initiation and signed webhook reconciliation are complete.
-- Do not expose stack traces, environment variable values, user tokens, database connection strings or payment payloads in health responses.
+- Vite compiles the TypeScript multi-page frontend to dist.
+- Vercel serves built frontend assets and runs api TypeScript files as serverless functions.
+- Supabase Auth manages accounts and sessions.
+- Supabase Postgres stores profiles, roles, artist profiles, artworks, saves and enquiries under RLS.
+- Supabase Storage keeps original artwork images private.
+- Supabase Edge Functions serve the approved catalogue and authenticated artwork submission.
 
-## Profile API
-- `GET /api/v1/profile` and `PATCH /api/v1/profile` require a Supabase access token in the Authorization Bearer header.
-- The API validates the token through Supabase Auth, derives the profile ID from the verified user, and forwards the user's own token to PostgREST. Database RLS remains authoritative.
-- PATCH accepts only display_name, phone and country_code. It rejects unknown keys and malformed values.
-- The publishable/anon key is not an authorization secret. Never use a service-role key for user profile requests.
+## Local development
 
-## Artwork submission\n- Deploy Edge Function `artwork-submission` after reviewing it with the matching Supabase project.\n- The function verifies the caller's Supabase access token, requires an existing artist profile, validates metadata and ownership declaration, checks image paths belong to the caller, and writes through the caller's JWT so RLS remains in force.\n- Upload originals to the private `artworks` bucket under a folder named with the authenticated user UUID. The bucket accepts JPEG, PNG, WebP and AVIF up to 10 MiB.\n- New submissions enter the moderation queue as `SUBMITTED`; they are not published until an authorized moderator approves them.\n- Configure the frontend to call `/functions/v1/artwork-submission` with the user's access token. Do not call this function using a service-role key in the browser.\n\n## Deployment checklist
-1. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as Vercel environment variables for Preview and Production.
-2. Keep `SUPABASE_SECRET_KEY`, legacy service-role keys, database passwords, payment secrets and webhook tokens server-only; never use a `NEXT_PUBLIC_*` prefix for them.
-3. Confirm Supabase Auth Site URL and redirect allowlist include the production domain and intended preview callback URLs.
-4. Run CI; resolve every failed check before merge.
-5. Verify signup, email confirmation, login, logout, expired session, profile GET/PATCH, cross-account denial, artwork catalogue and enquiry submission on a preview deployment.
-6. Apply reviewed SQL migrations using the direct/session migration connection. Do not run migrations automatically in a web request.
-7. Promote only the reviewed commit to production; smoke-test health, authentication and catalogue after deployment.
-8. Monitor Vercel function errors, Supabase Auth/Postgres logs, storage failures, rate-limit events and webhook processing.
+Run npm run dev:api in one terminal and npm run dev in another. Vite listens on port 5173 and proxies API requests to Vercel dev on port 3000.
+
+## Required Vercel environment
+
+- SUPABASE_URL
+- SUPABASE_PUBLISHABLE_KEY or legacy SUPABASE_ANON_KEY
+
+Never add Supabase secret/service-role keys, database passwords or payment credentials to frontend variables or repository files. Supabase Edge Functions use project-managed runtime secrets.
+
+## User workflows
+
+- Signup, email confirmation, login and password reset use Supabase Auth.
+- Profile reads and updates pass through the TypeScript profile API and are scoped to the authenticated user.
+- Artist profile upsert is owner-scoped and cannot change its verification status.
+- Artwork images upload to the private artworks bucket under the authenticated user's UUID folder.
+- Artwork submissions are validated by the Supabase Edge Function and enter the moderation queue. They are not public until approved by an authorised moderator.
+- Enquiries require a confirmed account and are persisted under the user's verified identity.
+- Saved artwork is stored in artwork_saves with owner-only RLS.
+- Auction interest is an interest record only; it does not enable bidding.
+- Checkout remains disabled until real provider onboarding, callback verification and reconciliation are complete.
+
+## Release checklist
+
+1. Install dependencies with npm install.
+2. Run npm run typecheck, npm test, npm run build and Python quality tests.
+3. Confirm Supabase environment variable names are configured in Vercel Preview and Production.
+4. Confirm Supabase Auth Site URL and Redirect URL allowlist include production and intended preview URLs.
+5. Deploy and verify the artwork-submission Edge Function with JWT verification enabled.
+6. Test signup/confirmation/login/reset/logout, profile GET/PATCH, artist profile GET/PUT, private storage upload, artwork submission, catalogue visibility, saved work and enquiry persistence with dedicated test accounts.
+7. Verify RLS prevents cross-account reads/writes and users cannot grant themselves ARTIST/ADMIN roles or approve artwork.
+8. Merge only after CI and preview smoke tests pass. Vercel auto-deploys main; Supabase Edge Functions and SQL migrations require separate releases.
+9. Keep checkout disabled until provider-specific activation gates pass.
 
 ## Incident response
-- Authentication failure: inspect Supabase Auth availability, redirect allowlist and token expiry; never ask users to send access tokens.
-- Profile access denied: verify owner RLS policies and the authenticated user ID; never weaken RLS to hide an application bug.
-- Catalogue unavailable: check Edge Function logs, service role secret presence and artwork/artist join schema. Keep unpublished and unverified works private.
-- Suspected credential exposure: rotate the affected credential immediately, revoke the old value, update server-side secret stores, redeploy and review audit logs.
-- Payment discrepancy: keep checkout disabled, reconcile provider dashboard against verified webhook events and ledger records; never manually mark an order paid from a browser.
 
-## Release gates still outstanding
-- Complete TypeScript migration of legacy JavaScript browser and API logic.
-- Add integration tests for profile auth/RLS using isolated test accounts.
-- Implement artwork submission and moderation APIs with explicit storage policies.
-- Implement transactional order creation and payment provider adapters.
-- Configure production secrets and verify production domain redirects.
+- Auth failure: inspect Supabase Auth availability, redirect allowlist and token expiry.
+- Profile access denied: inspect caller JWT and owner RLS; do not weaken RLS.
+- Artwork upload failure: inspect bucket policies, MIME/size restrictions and user UUID folder.
+- Submission failure: inspect Edge Function logs and artist-profile ownership.
+- Catalogue unavailable: inspect Edge Function logs, private bucket and approved artist join.
+- Suspected credential exposure: rotate affected credentials, revoke old values, update server-side environment and review logs.

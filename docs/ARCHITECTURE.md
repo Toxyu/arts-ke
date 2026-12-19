@@ -1,45 +1,34 @@
-# ARTS KE source architecture
+# ARTS KE application architecture
 
-ARTS KE remains a multi-page static web application on Vercel with serverless TypeScript APIs and Supabase Edge Functions. Existing public URLs and page-based UX are preserved.
+## Application model
 
-## Source boundaries
+ARTS KE is a full-stack web application, not a static brochure. Root HTML documents are Vite multi-page entry points. Interactive page behavior is implemented in TypeScript modules under src/client, bundled by Vite into production assets. The application communicates with server-side TypeScript APIs and Supabase over HTTPS.
 
-- Root HTML files contain semantic page markup and metadata only.
-- src/styles contains page stylesheets.
-- src/client contains browser-side page controllers.
-- api contains Vercel serverless TypeScript entry points.
-- api/v1 contains versioned authenticated APIs.
-- src/server contains server-only HTTP, origin, and environment helpers. Never import it into browser code.
-- src/contracts contains shared client-safe domain types. Never put credentials or privileged authorization decisions here.
-- supabase/functions contains independently deployed Deno Edge Functions and is intentionally excluded from the Vercel TypeScript compiler configuration.
-- supabase/migrations contains ordered PostgreSQL schema, grants, RLS, and storage changes.
-- tests contains TypeScript API contract tests and Python quality tests.
-- tools contains offline Python data-quality utilities.
-- docs contains architecture, operations, payment, and security documentation.
+## Request flows
 
-## Language responsibilities
+1. Authentication: browser TypeScript -> /api/auth-config -> Supabase Auth. Sessions persist in the Supabase client.
+2. Profile: browser -> /api/v1/profile -> Supabase Auth user endpoint -> PostgREST with caller JWT -> owner RLS.
+3. Artist profile: browser -> /api/v1/artist-profile -> verified Auth identity -> PostgREST upsert with caller JWT -> owner RLS. Verification status is never accepted from browser input.
+4. Artwork upload: browser -> private Supabase Storage with authenticated user JWT and owner-folder RLS -> /api/v1/artwork-submission -> Supabase Edge Function -> authenticated database writes. New work remains private until moderator approval.
+5. Catalogue: browser -> /api/artworks -> active Supabase catalogue Edge Function -> approved artworks and short-lived signed image URLs.
+6. Enquiries: browser -> /api/v1/enquiries -> verified Auth identity -> PostgREST with caller JWT -> enquiry RLS.
+7. Saved works: browser -> Supabase Data API with publishable key and user JWT -> owner-only RLS.
+8. Payments: provider readiness is informational only. Checkout remains disabled until provider adapters, merchant credentials, signed callback verification, idempotency and reconciliation are implemented.
 
-| Language | Responsibility |
-| --- | --- |
-| TypeScript | Vercel APIs, shared contracts, server helpers, and progressive browser-module migration |
-| JavaScript | Existing browser modules while migrated without changing page behavior |
-| SQL | Database schema, constraints, RLS, indexes, and atomic operations |
-| Python | Offline catalogue validation, reporting, and future batch analytics |
-| HTML/CSS | Accessible page structure and presentation |
+## Languages and responsibilities
 
-The 50/20/15/10/5 mix is a maintained-source target, not a reason to duplicate logic or add artificial code. The repository has not yet reached that measured ratio. New backend business logic must be TypeScript; browser modules are separated from markup and can be migrated page by page.
+- TypeScript: browser application, shared contracts, Vercel APIs and Supabase Edge Functions.
+- SQL: schema, constraints, RLS, grants and atomic database logic.
+- Python: offline data-quality tools and future analytics.
+- HTML/CSS: accessible page structure and presentation; no business logic.
 
-## Runtime and deployment
+The requested 50% TypeScript allocation is a source-allocation objective. The exact percentage must be measured from repository language statistics rather than claimed without measurement.
 
-- Vercel serves the four root HTML pages, their src/client and src/styles assets, and compiles each api/*.ts handler as a serverless function.
-- Supabase Edge Functions remain separately deployed; a Git push to Vercel does not deploy Supabase functions or apply SQL migrations.
-- The feature branch creates Vercel preview deployments. Production follows main after merge.
-- No frontend framework or bundler is required for the current lightweight multi-page structure.
+## Security boundaries
 
-## Security
-
-- Browser code may use only the Supabase publishable/anon key.
-- Secret/service-role keys and database passwords remain in server-side environment configuration.
-- Profile writes use the caller's verified JWT and database RLS.
-- Catalogue reads expose only approved works belonging to verified artists.
-- Checkout remains fail-closed until provider onboarding, signed callbacks, idempotency, and ledger reconciliation are implemented and verified.
+- Publishable/anon key is public and always paired with RLS.
+- Secret/service-role keys remain only in trusted server environments.
+- API routes validate methods, origin, request shapes and bearer tokens.
+- User-owned writes forward the verified caller JWT to PostgREST so RLS remains authoritative.
+- Artist verification, role grants, artwork approval and payment success cannot be set by user-editable metadata or browser input.
+- Private image objects use owner UUID folders and signed URLs for approved public works.
