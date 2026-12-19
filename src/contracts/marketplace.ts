@@ -50,3 +50,5 @@ export interface PaymentReadiness {
   checkout_enabled: boolean;
   providers: Record<string, { label: string; available: boolean; status: string }>;
 }
+
+export interface Auction { id: string; artwork_id: string; title: string; category: string; artist: string; starts_at: string; ends_at: string; status: 'SCHEDULED' | 'LIVE' | 'ENDED' | 'CANCELLED'; starting_bid_minor: number; highest_bid_minor: number | null; min_increment_minor: number; currency: 'KES' | 'USD' | 'EUR'; }
