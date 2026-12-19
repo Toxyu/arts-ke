@@ -16,9 +16,15 @@ module.exports = async function handler(req, res) {
   const anonKey = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !anonKey) return res.status(503).json({success:false,error:"Submission service is temporarily unavailable."});
   try {
+    // Vercel's ingress appends the visitor address to x-forwarded-for.
+    // Forward the right-most address so the Edge Function limits visitors,
+    // not the Vercel server-to-server egress IP.
+    const forwarded = req.headers["x-forwarded-for"];
+    const forwardedList = (Array.isArray(forwarded) ? forwarded.join(",") : String(forwarded || "")).split(",").map(v => v.trim()).filter(Boolean);
+    const clientIp = forwardedList[forwardedList.length - 1] || req.socket?.remoteAddress || "";
     const upstream = await fetch(new URL("/functions/v1/artist-interest", supabaseUrl), {
       method:"POST",
-      headers:{apikey:anonKey,Authorization:`Bearer ${anonKey}`,"Content-Type":"application/json",Origin:origin},
+      headers:{apikey:anonKey,Authorization:`Bearer ${anonKey}`,"Content-Type":"application/json",Origin:origin,...(clientIp?{"x-artske-client-ip":clientIp}:{})},
       body:JSON.stringify(body)
     });
     const result = await upstream.json().catch(()=>({}));
