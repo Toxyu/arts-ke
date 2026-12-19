@@ -34,7 +34,7 @@ Deno.serve(async (req:Request) => {
     const supabaseUrl=Deno.env.get("SUPABASE_URL");
     const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||(Deno.env.get("SUPABASE_SECRET_KEYS")?JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!).default:null);
     if(!supabaseUrl||!serviceKey){console.error("artist-interest: privileged Supabase credentials unavailable");return reply(503,{success:false,error:"Submission service is temporarily unavailable."},origin);}
-    const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||"unknown";
+    const ip=req.headers.get("x-artske-client-ip")||req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||(req.headers.get("x-forwarded-for")||"").split(",").at(-1)?.trim()||"unknown";
     const bytes=new TextEncoder().encode(serviceKey+":"+ip);
     const digest=await crypto.subtle.digest("SHA-256",bytes);
     const ipHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
