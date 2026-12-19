@@ -1,10 +1,11 @@
 import { getSupabase, safeReturnPath } from "./supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
 type AuthMode = "login" | "signup" | "recovery";
-const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
+type DomControl = HTMLElement & { value: string; disabled: boolean; checked: boolean; files: FileList | null; reset(): void; };
+const $ = (id: string): DomControl => {
   const element = document.getElementById(id);
-  if (!element) throw new Error("Missing account form element: " + id);
-  return element as T;
+  if (!element) throw new Error("Missing page element: " + id);
+  return element as DomControl;
 };
 let client: SupabaseClient | null = null;
 let mode: AuthMode = "login";

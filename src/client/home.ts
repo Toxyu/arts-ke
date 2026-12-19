@@ -1,9 +1,10 @@
 import { getSupabase } from "./supabase";
 import type { PublicArtwork, PaymentReadiness } from "../contracts/marketplace";
-const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
+type DomControl = HTMLElement & { value: string; disabled: boolean; checked: boolean; files: FileList | null; reset(): void; };
+const $ = (id: string): DomControl => {
   const element = document.getElementById(id);
-  if (!element) throw new Error("Missing marketplace element: " + id);
-  return element as T;
+  if (!element) throw new Error("Missing page element: " + id);
+  return element as DomControl;
 };
 const grid = $("artGrid");
 let works: PublicArtwork[] = [];

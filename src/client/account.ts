@@ -1,10 +1,11 @@
 import { getSupabase, apiRequest } from "./supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ApiEnvelope, MemberProfile } from "../contracts/marketplace";
-const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
+type DomControl = HTMLElement & { value: string; disabled: boolean; checked: boolean; files: FileList | null; reset(): void; };
+const $ = (id: string): DomControl => {
   const element = document.getElementById(id);
-  if (!element) throw new Error("Missing profile element: " + id);
-  return element as T;
+  if (!element) throw new Error("Missing page element: " + id);
+  return element as DomControl;
 };
 let client: SupabaseClient | null = null;
 function safeDate(value: string | null | undefined, options: Intl.DateTimeFormatOptions): string {
