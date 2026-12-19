@@ -38,6 +38,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   }
   const token = bearerToken(req);
   if (!token) { res.status(401).json({ success: false, error: "Sign in to access your profile." }); return; }
+  const patch = req.method === "PATCH" ? validPatch(req.body) : null;
+  if (req.method === "PATCH" && !patch) {
+    res.status(400).json({ success: false, error: "Invalid profile fields." });
+    return;
+  }
   const config = getSupabasePublicConfig();
   if (!config) { res.status(503).json({ success: false, error: "Profile service is not configured." }); return; }
   try {
@@ -57,9 +62,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     let method = "GET";
     let query = "?id=eq." + encodeURIComponent(user.id) + "&select=" + PROFILE_FIELDS;
     let body: string | undefined;
-    if (req.method === "PATCH") {
-      const patch = validPatch(req.body);
-      if (!patch) { res.status(400).json({ success: false, error: "Invalid profile fields." }); return; }
+    if (req.method === "PATCH" && patch) {
       method = "PATCH";
       body = JSON.stringify({ ...patch, updated_at: new Date().toISOString() });
     }
