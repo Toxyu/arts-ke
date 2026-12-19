@@ -1,0 +1,41 @@
+name: ARTS KE quality gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/arts-ke-redesign]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arts-ke-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-tests:
+    name: API contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          check-latest: false
+
+      - name: Check API JavaScript syntax
+        run: |
+          node --check api/artist-interest.js
+          node --check api/artworks.js
+          node --check api/auth-config.js
+          node --check api/checkout.js
+          node --check api/payments.js
+
+      - name: Run API contract tests
+        run: node --test tests/*.test.js
