@@ -18,6 +18,11 @@
 - [x] Current verified artist profile count: 0.
 - The collection should therefore show the honest empty state until actual artist records and approved listings are onboarded.
 
+## Automated checks completed
+- [x] Six Node.js tests pass for method enforcement, origin rejection, content-type rejection, oversized payload rejection, successful proxy forwarding, and backend error propagation.
+- [x] Database rate-limit test allows attempts 1–5 and rejects attempt 6; temporary test counter was removed afterward.
+- [x] Rate-limit storage uses a keyed hash of normalized email rather than a caller-controlled forwarded-IP header.
+
 ## Release checks still outstanding
 - [ ] Complete an actual browser POST from the deployed preview and verify its HTTP response and a newly inserted Supabase row. Automated external HTTP testing was not available during this engineering pass.
 - [ ] Exercise the five-per-hour email-identity rate limit from a real client and verify HTTP 429.
