@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#191916"><title>Artwork enquiry · ARTS KE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/styles/auth.css"><link rel="stylesheet" href="/src/styles/enquiry.css"></head><body>
+<main class="enquiry-wrap"><a class="brand" href="/">ARTS<span>KE</span></a><div class="eyebrow">Collector connection</div><h1>Enquire about this work.</h1><p class="sub">Your message is associated with your verified ARTS KE account.</p>
+<div class="artwork-reference" id="artworkTitle">Loading artwork details…</div><form id="enquiryForm"><div class="field"><label for="enquiryTitle">Subject</label><input id="enquiryTitle" required maxlength="120"></div>
+<div class="field"><label for="senderEmail">Signed-in account</label><div id="senderEmail" class="sender-email">Verifying account…</div></div>
+<div class="field"><label for="enquiryMessage">Your message</label><textarea id="enquiryMessage" required minlength="10" maxlength="5000" rows="7" placeholder="Tell us what you would like to know about this artwork."></textarea></div>
+<button class="submit" id="sendEnquiry" type="submit">Send enquiry</button><p class="status" id="enquiryStatus" role="status" aria-live="polite">Connecting to ARTS KE services…</p></form><a class="back-link" href="/#discover">← Back to collection</a></main>
+<script type="module" src="/src/client/enquiry.ts"></script></body></html>
