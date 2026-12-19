@@ -1,4 +1,4 @@
-name: ARTS KE quality gates
+name: ARTS KE full-stack quality gates
 
 on:
   pull_request:
@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  node-tests:
-    name: TypeScript API and browser asset checks
+  web-application:
+    name: TypeScript frontend, API tests and production build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout reviewed source
@@ -26,14 +26,23 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-          check-latest: false
-      - name: Check browser JavaScript syntax
+      - name: Install pinned dependencies
+        run: npm install --no-audit --no-fund
+      - name: Type-check frontend and serverless APIs
+        run: npm run typecheck
+      - name: Run API contract tests
+        run: npm test
+      - name: Build all production pages and TypeScript bundles
+        run: npm run build
+      - name: Verify build output
         run: |
-          for file in src/client/*.js; do node --check "$file"; done
-      - name: Type-check Vercel TypeScript APIs
-        run: npx --yes --package typescript@5.8.3 tsc --noEmit
-      - name: Run TypeScript API contract tests
-        run: npx --yes --package tsx@4.19.2 tsx --test tests/*.test.ts
+          test -f dist/index.html
+          test -f dist/auth.html
+          test -f dist/account.html
+          test -f dist/category.html
+          test -f dist/studio.html
+          test -f dist/enquiry.html
+          find dist/assets -type f | grep -q '\.js$'
   python-quality:
     name: Python catalogue quality tests
     runs-on: ubuntu-latest

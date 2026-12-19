@@ -5,7 +5,7 @@ type DomControl = HTMLElement & { value: string; disabled: boolean; checked: boo
 const $ = (id: string): DomControl => {
   const element = document.getElementById(id);
   if (!element) throw new Error("Missing page element: " + id);
-  return element as DomControl;
+  return element as unknown as DomControl;
 };
 let client: SupabaseClient | null = null;
 function safeDate(value: string | null | undefined, options: Intl.DateTimeFormatOptions): string {
