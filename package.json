@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "dev:api": "vercel dev --listen 3000",
+    "dev:api": "npx --yes vercel dev --listen 3000",
     "build": "npm run typecheck && vite build",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
