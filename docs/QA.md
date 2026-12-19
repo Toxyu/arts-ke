@@ -3,7 +3,7 @@
 ## Verified implementation
 - [x] Supabase `artist_interests` table exists with RLS enabled.
 - [x] Public `anon` and `authenticated` roles have no table privileges; the service role manages the intake table.
-- [x] Database-backed rate-limit RPC is installed and callable only by service_role.
+- [x] Database-backed rate-limit RPC is installed, callable only by service_role, and keys its hourly quota to a server-keyed hash of normalized email (not caller-controlled IP headers).
 - [x] Supabase Edge Functions `artist-interest` and `artwork-catalogue` are ACTIVE with JWT verification enabled.
 - [x] Vercel proxy uses an encrypted legacy anon JWT as the gateway bearer token; no privileged key is in Vercel frontend variables.
 - [x] Vercel preview deployment for commit `84143ec4d5f0d5c37a43d3d2e2bee3c36c5e5bcd` reached READY.
@@ -20,7 +20,7 @@
 
 ## Release checks still outstanding
 - [ ] Complete an actual browser POST from the deployed preview and verify its HTTP response and a newly inserted Supabase row. Automated external HTTP testing was not available during this engineering pass.
-- [ ] Exercise the five-per-hour rate limit from a real client and verify HTTP 429.
+- [ ] Exercise the five-per-hour email-identity rate limit from a real client and verify HTTP 429.
 - [ ] Configure Resend secrets in Supabase Edge Function settings and verify inbox delivery. Email is not live until this is done.
 - [ ] Test on physical Android and iOS devices.
 - [ ] Owner review and merge PR #2, then verify the production deployment and domain.
