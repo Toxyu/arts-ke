@@ -43,6 +43,9 @@ jobs:
       - name: Type-check shared TypeScript contracts
         run: npx --yes --package typescript@5.8.3 tsc --noEmit
 
+      - name: Test authenticated TypeScript profile API
+        run: npx --yes --package tsx@4.19.2 tsx --test tests/profile-api.test.ts
+
   python-quality:
     name: Python catalogue quality tests
     runs-on: ubuntu-latest
