@@ -10,7 +10,7 @@
 ## Changes in this PR
 - Replaced the non-persistent artist-interest form handler with a real POST to `/api/artist-interest`.
 - Artist, collector, auction-interest and gallery enquiries all use the same validated intake pipeline and persist to `public.artist_interests`.
-- Added server-side validation, payload size limits, content-type and origin checks, bot-trap field, rate limiting (five per hashed IP per hour), and no-store response headers.
+- Added server-side validation, payload size limits, content-type and origin checks, bot-trap field, rate limiting (five per normalized email identity per hour; identity is keyed with the server-only Supabase secret, so callers cannot bypass it by forging forwarded-IP headers), and no-store response headers.
 - Locked down the interest table: public roles have no read/write grants; the Edge Function service role manages inserts.
 - Added a live approved-artwork catalogue endpoint. The page no longer displays fabricated sample artworks or local-only “saved” actions.
 - Catalogue only exposes approved works with verified artist profiles; private artwork images are served through short-lived signed URLs from a private Storage bucket.
@@ -34,7 +34,7 @@ Supabase Edge Function runtime:
 ## Current live-data state
 - The database currently has zero approved artworks and zero verified artist profiles. The public catalogue therefore correctly renders an empty state instead of inventing artists or artwork.
 - Artist interest submissions are persisted to the real Supabase table; a QA-only record is documented in `docs/QA.md`.
-- End-to-end live browser submission, Resend delivery and physical-device checks remain release verification items.
+- End-to-end live browser submission and physical-device checks remain release verification items. Resend delivery remains inactive until its Supabase Edge Function secrets are configured and the sender domain is verified.
 
 ## Release status
 - Preview branch: `feature/arts-ke-redesign`.
