@@ -1,0 +1,40 @@
+# ARTS KE QA — artist intake and catalogue
+
+## Verified implementation
+- [x] Supabase `artist_interests` table exists with RLS enabled.
+- [x] Public `anon` and `authenticated` roles have no table privileges; the service role manages the intake table.
+- [x] Database-backed rate-limit RPC is installed, callable only by service_role, and keys its hourly quota to a server-keyed hash of normalized email (not caller-controlled IP headers).
+- [x] Supabase Edge Functions `artist-interest` and `artwork-catalogue` are ACTIVE with JWT verification enabled.
+- [x] Vercel proxy uses an encrypted legacy anon JWT as the gateway bearer token; no privileged key is in Vercel frontend variables.
+- [x] Vercel preview deployment for commit `84143ec4d5f0d5c37a43d3d2e2bee3c36c5e5bcd` reached READY.
+- [x] Inline browser JavaScript syntax check passed.
+- [x] Hard-coded sample artwork cards and the local-only “Saved to your collection (Demo only)” toast were removed.
+- [x] Discovery now fetches `GET /api/artworks`; only approved artwork attached to a verified artist profile is eligible to appear.
+- [x] Artist, collector, auction-interest and gallery forms submit to `POST /api/artist-interest` with loading, duplicate-submit protection, validation and status messaging.
+- [x] Storage bucket `artworks` is private with a 10 MB limit and image MIME allowlist.
+
+## Live data
+- [x] Current approved artwork count: 0.
+- [x] Current verified artist profile count: 0.
+- The collection should therefore show the honest empty state until actual artist records and approved listings are onboarded.
+
+## Automated checks completed
+- [x] Six Node.js tests pass for method enforcement, origin rejection, content-type rejection, oversized payload rejection, successful proxy forwarding, and backend error propagation.
+- [x] Database rate-limit test allows attempts 1–5 and rejects attempt 6; temporary test counter was removed afterward.
+- [x] Rate-limit storage uses a keyed hash of normalized email rather than a caller-controlled forwarded-IP header.
+
+## Release checks still outstanding
+- [ ] Complete an actual browser POST from the deployed preview and verify its HTTP response and a newly inserted Supabase row. Automated external HTTP testing was not available during this engineering pass.
+- [ ] Exercise the five-per-hour email-identity rate limit from a real client and verify HTTP 429.
+- [ ] Configure Resend secrets in Supabase Edge Function settings and verify inbox delivery. Email is not live until this is done.
+- [ ] Test on physical Android and iOS devices.
+- [ ] Owner review and merge PR #2, then verify the production deployment and domain.
+- [ ] Artist registration, artist self-service artwork upload, collector accounts, checkout/payments and live auctions remain separate product features, not completed functionality.
+
+## QA database record
+A prior QA-only record exists:
+- Name: `ARTS KE QA Verification`
+- Email: `qa-verification@example.com`
+- Role: `Artist / creator`
+- ID: `6e751401-a0b1-42b9-a384-4a7987696f00`
+- This is a QA test record, not a customer submission.

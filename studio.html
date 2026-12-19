@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#191916">
+<meta name="description" content="Manage your ARTS KE artist profile and submit original work for review."><title>Artist studio · ARTS KE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/styles/account.css"><link rel="stylesheet" href="/src/styles/studio.css"></head><body>
+<header class="nav"><a class="brand" href="/">ARTS<span>KE</span></a><div class="navright"><span id="signedInAs" class="email">Checking account…</span><a class="btn" href="/account.html">My profile</a><button class="btn" id="signout" type="button">Sign out</button></div></header>
+<main class="wrap"><div class="intro"><div><div class="eyebrow">Creator workspace · ARTS KE</div><h1>Your artist studio.</h1><p>Maintain your artist identity, submit original work and follow moderation status.</p></div></div>
+<div class="studio-grid"><section class="card"><h2>Artist profile</h2><p class="hint">Your profile starts as pending. Creating a profile does not grant a verified badge or administrator permissions.</p>
+<form id="artistProfileForm"><div class="field"><label for="artistName">Artist or studio name</label><input id="artistName" minlength="2" maxlength="120" required placeholder="Your artist name"></div>
+<div class="field"><label for="artistBiography">Biography</label><textarea id="artistBiography" maxlength="3000" rows="5" placeholder="Tell collectors about your practice and creative journey"></textarea></div>
+<div class="field"><label>Creative disciplines</label><div class="discipline-grid">
+<label><input type="checkbox" name="discipline" value="Painting"> Painting</label><label><input type="checkbox" name="discipline" value="Sculpture"> Sculpture</label><label><input type="checkbox" name="discipline" value="Photography"> Photography</label><label><input type="checkbox" name="discipline" value="Craft"> Craft & objects</label><label><input type="checkbox" name="discipline" value="Digital art"> Digital art</label><label><input type="checkbox" name="discipline" value="Mixed media"> Mixed media</label><label><input type="checkbox" name="discipline" value="Illustration"> Illustration</label><label><input type="checkbox" name="discipline" value="Textile"> Textile</label><label><input type="checkbox" name="discipline" value="Ceramics"> Ceramics</label></div></div>
+<div class="field"><label for="portfolioUrl">Portfolio URL (HTTPS)</label><input id="portfolioUrl" type="url" maxlength="2048" placeholder="https://yourportfolio.com"></div>
+<button class="btn" id="saveArtistProfile" type="submit">Save artist profile</button><p class="status" id="artistProfileStatus" role="status"></p><p class="hint" id="artistVerification">Verification status is loaded from the artist database.</p></form></section>
+<section class="card"><h2>Submit an artwork</h2><p class="hint">Images upload directly to your private account folder. JPEG, PNG, WebP or AVIF, up to 10 MB each. Submissions stay private until approved.</p>
+<form id="artworkForm"><div class="field"><label for="artworkTitle">Artwork title</label><input id="artworkTitle" minlength="2" maxlength="160" required></div>
+<div class="field"><label for="artworkCategory">Category</label><select id="artworkCategory" required><option value="Painting">Painting</option><option value="Sculpture">Sculpture</option><option value="Photography">Photography</option><option value="Craft">Craft & objects</option><option value="Digital art">Digital art</option></select></div>
+<div class="field"><label for="artworkDescription">Description</label><textarea id="artworkDescription" maxlength="5000" rows="4" placeholder="Describe the work and its story"></textarea></div>
+<div class="field"><label for="artworkMedium">Medium</label><input id="artworkMedium" maxlength="120" placeholder="Oil on canvas, wood, digital illustration…"></div>
+<div class="field"><label for="artworkDimensions">Dimensions</label><input id="artworkDimensions" maxlength="120" placeholder="e.g. 60 × 80 cm"></div>
+<div class="field"><label for="yearCreated">Year created</label><input id="yearCreated" type="number" min="1000" max="2026"></div>
+<div class="field two"><div><label for="artworkPrice">Asking price (optional)</label><input id="artworkPrice" type="number" min="0" step="1" placeholder="KES"></div><div><label for="artworkCurrency">Currency</label><select id="artworkCurrency"><option value="KES">KES</option><option value="USD">USD</option><option value="EUR">EUR</option></select></div></div>
+<div class="field"><label for="artworkImages">Artwork images (1–10)</label><input id="artworkImages" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required></div>
+<label class="ownership"><input id="ownershipDeclaration" type="checkbox" required> I confirm that I created this work or am authorised to submit it, and that the information is accurate.</label>
+<button class="btn" id="submitArtwork" type="submit">Submit artwork for review</button><p class="status" id="artworkStatus" role="status"></p></form></section></div>
+<section class="card submission-card"><h2>Your submissions</h2><p class="hint">Submission records are loaded from your authenticated account. Approval is required before artwork appears publicly.</p><div id="submissionList"><p class="hint">Loading submissions…</p></div></section><p class="status" id="studioStatus" role="status" aria-live="polite">Connecting to ARTS KE services…</p></main>
+<script type="module" src="/src/client/studio.ts"></script></body></html>

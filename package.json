@@ -1,0 +1,23 @@
+{
+  "name": "arts-ke-marketplace",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "dev:api": "npx --yes vercel dev --listen 3000",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.95.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "tsx": "4.19.2",
+    "typescript": "5.8.3",
+    "vite": "6.4.1"
+  }
+}

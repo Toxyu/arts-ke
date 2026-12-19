@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.vercel
+node_modules
+dist
+coverage
+__pycache__/
+*.py[cod]
+.DS_Store
