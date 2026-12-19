@@ -1,22 +1,23 @@
 # ARTS KE QA — artist interest intake
 
-## Automated / database checks
-- [x] Supabase migration applied to project `gkgleosbmvtwowahupug`.
-- [x] Verified columns: `id`, `name`, `email`, `role`, `portfolio_url`, `created_at`.
-- [x] Verified RLS policy: service_role-only management; anon/authenticated have no table privileges.
-- [x] Added a clearly labelled QA row and verified the returned row from Supabase SQL.
-- [x] Frontend inline JavaScript syntax check passed.
-- [x] API route syntax check passed.
-- [x] Mocked POST validation/insertion test returned HTTP 200 and invoked the Supabase REST insert path.
-- [x] Vercel Preview deployment for `feature/arts-ke-redesign` reached READY.
+## Verified implementation
+- [x] Supabase artist-interest table exists with RLS enabled.
+- [x] Only service_role can manage artist-interest records; anon and authenticated have no table privileges.
+- [x] Database-backed rate-limit RPC is installed and callable by service_role only.
+- [x] Supabase Edge Function `artist-interest` deployed and ACTIVE with JWT verification enabled.
+- [x] Vercel API route is a server-to-server proxy; it does not contain or expose the Supabase secret key.
+- [x] Browser form submits to `POST /api/artist-interest`, with loading, duplicate-submit protection, validation and status messaging.
 
-## Not yet verified
-- [ ] Live browser POST from the deployed preview to Supabase after a newly rotated `SUPABASE_SECRET_KEY` is added to Vercel.
-- [ ] Resend delivery to the admin inbox. `RESEND_API_KEY` and a verified sender are not configured.
-- [ ] Physical phone test (Android/iOS).
-- [ ] Production deployment after PR review/merge and server secret configuration.
+## Not yet verified / release blockers
+- [ ] Live browser submission through the deployed Vercel preview and Supabase Edge Function.
+- [ ] Verify a new row from a real test submission and confirm rate limiting returns HTTP 429 after the allowed threshold.
+- [ ] Resend delivery: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `ADMIN_NOTIFICATION_EMAIL` must be configured as Supabase Edge Function secrets before email can be considered live.
+- [ ] Test the preview on a physical Android and iOS device.
+- [ ] Review and merge PR #2 according to repository owner policy, then verify production deployment.
+- [ ] Full artist profiles, artwork publishing, collector authentication, payments and live auctions are separate product work and are not represented as implemented.
 
 ## QA database record
+A prior QA-only record exists:
 - Name: `ARTS KE QA Verification`
 - Email: `qa-verification@example.com`
 - Role: `Artist / creator`
