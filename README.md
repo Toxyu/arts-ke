@@ -1,60 +1,50 @@
 # ARTS KE
 
-ARTS KE is a curated digital marketplace for Kenyan and African visual art. This repository contains the web experience, serverless APIs, Supabase Edge Functions, database migrations, and automated quality checks.
+ARTS KE is a curated digital marketplace for original art, objects, and creative work. It uses a lightweight multi-page frontend, TypeScript serverless APIs on Vercel, and Supabase for authentication, PostgreSQL, storage, and Edge Functions.
 
-## Runtime architecture
+## Project layout
 
-- `api/`: Vercel serverless endpoints. New authenticated backend endpoints are written in TypeScript.
-- `src/contracts/`: shared domain contracts.
-- `src/server/`: server-only HTTP and authentication helpers.
-- `supabase/functions/`: Supabase Edge Functions for server-side workflows.
-- `supabase/migrations/`: reviewed PostgreSQL schema, RLS, storage and payment foundation changes.
-- `tools/`: offline Python data quality utilities.
-- `tests/`: API contract tests and Python unit tests.
+~~~text
+.
+├── index.html                 # Marketplace home
+├── category.html              # Live artwork category pages
+├── auth.html                  # Sign in, sign up, recovery
+├── account.html               # Protected member profile
+├── src/
+│   ├── client/                 # Browser page controllers
+│   ├── styles/                 # Page stylesheets
+│   ├── contracts/              # Shared client-safe TypeScript types
+│   └── server/                 # Server-only API helpers
+├── api/                        # Vercel TypeScript serverless handlers
+├── supabase/
+│   ├── functions/              # Deno Edge Functions
+│   └── migrations/             # PostgreSQL schema and security migrations
+├── tests/                      # TypeScript API and Python quality tests
+├── tools/                      # Offline Python utilities
+└── docs/                       # Architecture and operations documentation
+~~~
 
-## Important endpoints
+## API endpoints
 
-| Endpoint | Purpose |
-|---|---|
-| `GET /api/health` | Non-sensitive runtime and Supabase Auth readiness |
-| `GET /api/v1/profile` | Read the authenticated member's profile |
-| `PATCH /api/v1/profile` | Update allowlisted profile fields under owner RLS |
-| `GET /api/artworks` | Read the approved public artwork catalogue |
-| `GET /api/payments` | Report provider onboarding status only |
-| `POST /api/checkout` | Deliberately disabled until payment providers and webhook reconciliation are production-ready |
+- GET /api/health: runtime and Supabase Auth readiness.
+- GET /api/auth-config: public Supabase URL and publishable/anon key only.
+- GET/PATCH /api/v1/profile: authenticated profile access under owner RLS.
+- POST /api/artist-interest: validated interest submission proxy.
+- GET /api/artworks: approved public catalogue.
+- GET /api/payments: provider onboarding status only.
+- POST /api/checkout: intentionally disabled until real payment integrations pass release gates.
 
-Supabase Edge Functions:
-- `artwork-catalogue`: approved public catalogue with short-lived signed artwork image URLs.
-- `artwork-submission`: authenticated artist artwork submission into moderation.
+## Quality checks
 
-## Local quality checks
-
-Requirements: Node.js 22, TypeScript 5.8.3, Python 3.12. Deno is required to locally type-check Edge Functions.
-
-```sh
-node --test tests/*.test.js
+~~~sh
 npx --yes --package typescript@5.8.3 tsc --noEmit
-npx --yes --package tsx@4.19.2 tsx --test tests/profile-api.test.ts
+npx --yes --package tsx@4.19.2 tsx --test tests/*.test.ts
+python -m compileall -q tools tests/test_catalogue_quality.py
 python -m unittest discover -s tests -p 'test_catalogue_quality.py' -v
-python -m compileall -q tools
-```
-
-## Environment configuration
-
-Use `.env.example` as a variable-name reference. Store actual values only in the Vercel/Supabase secret managers. Never commit a database password, Supabase secret/service-role key, payment provider credential, webhook secret, or user access token. Browser code may use only the Supabase publishable/legacy anon key.
+~~~
 
 ## Deployment
 
-1. Review the migration and Edge Function changes.
-2. Configure Preview and Production environment variables.
-3. Deploy Supabase Edge Functions and apply reviewed migrations using the approved migration workflow.
-4. Run all CI checks and test signup, email confirmation, login, profile ownership, artwork upload/submission and moderation on Preview.
-5. Keep checkout disabled until provider merchant onboarding, signed webhook verification, idempotency, ledger reconciliation and refund paths pass review.
-6. Promote the exact reviewed commit to Production and run the smoke tests in `docs/PRODUCTION-RUNBOOK.md`.
+Pushes to the feature branch create Vercel preview deployments when the project is connected to GitHub. Merging into main triggers production deployment. Supabase Edge Functions and SQL migrations are separate release operations and are not deployed by Vercel.
 
-See:
-- `docs/PRODUCTION-RUNBOOK.md`
-- `docs/LANGUAGE-STRATEGY.md`
-- `docs/PAYMENTS.md`
-- `docs/AUDIT.md`
-- `docs/QA.md`
+See docs/ARCHITECTURE.md, docs/PRODUCTION-RUNBOOK.md, and docs/PAYMENTS.md.

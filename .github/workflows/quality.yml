@@ -15,37 +15,25 @@ concurrency:
 
 jobs:
   node-tests:
-    name: API contract tests
+    name: TypeScript API and browser asset checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout reviewed source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
           check-latest: false
-
-      - name: Check API JavaScript syntax
+      - name: Check browser JavaScript syntax
         run: |
-          node --check api/artist-interest.js
-          node --check api/artworks.js
-          node --check api/auth-config.js
-          node --check api/checkout.js
-          node --check api/payments.js
-
-      - name: Run API contract tests
-        run: node --test tests/*.test.js
-
-      - name: Type-check shared TypeScript contracts
+          for file in src/client/*.js; do node --check "$file"; done
+      - name: Type-check Vercel TypeScript APIs
         run: npx --yes --package typescript@5.8.3 tsc --noEmit
-
-      - name: Test authenticated TypeScript profile API
-        run: npx --yes --package tsx@4.19.2 tsx --test tests/profile-api.test.ts
-
+      - name: Run TypeScript API contract tests
+        run: npx --yes --package tsx@4.19.2 tsx --test tests/*.test.ts
   python-quality:
     name: Python catalogue quality tests
     runs-on: ubuntu-latest
@@ -54,14 +42,11 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
-
       - name: Compile Python tools
         run: python -m compileall -q tools tests/test_catalogue_quality.py
-
       - name: Run Python quality tests
         run: python -m unittest discover -s tests -p 'test_catalogue_quality.py' -v
