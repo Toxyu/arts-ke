@@ -16,14 +16,15 @@ export default async function handler(req:ApiRequest,res:ApiResponse):Promise<vo
   if(!await isAdmin(config,token,user.id)){res.status(403).json({success:false,error:"Administrator permission is required."});return;}
   if(req.method==="GET"){
    const headers={apikey:config.key,Authorization:"Bearer "+token,Accept:"application/json"};
-   const [aw,ar,en]=await Promise.all([
+   const [aw,ar,en,approved]=await Promise.all([
     fetch(config.url+"/rest/v1/artworks?status=in.(SUBMITTED,UNDER_REVIEW)&select=id,title,category,artist_user_id,submitted_at,artist_profiles!inner(artist_name,verification_status)&order=submitted_at.asc&limit=100",{headers,signal:AbortSignal.timeout(8000)}),
     fetch(config.url+"/rest/v1/artist_profiles?verification_status=eq.PENDING&select=user_id,artist_name,biography,disciplines,portfolio_url,created_at&order=created_at.asc&limit=100",{headers,signal:AbortSignal.timeout(8000)}),
-    fetch(config.url+"/rest/v1/enquiries?status=in.(NEW,IN_REVIEW)&select=id,sender_name,sender_email,artwork_id,topic,message,status,created_at&order=created_at.desc&limit=100",{headers,signal:AbortSignal.timeout(8000)})
+    fetch(config.url+"/rest/v1/enquiries?status=in.(NEW,IN_REVIEW)&select=id,sender_name,sender_email,artwork_id,topic,message,status,created_at&order=created_at.desc&limit=100",{headers,signal:AbortSignal.timeout(8000)}),
+    fetch(config.url+"/rest/v1/artworks?status=eq.APPROVED&select=id,title,category,artist_profiles!inner(artist_name,verification_status)&order=created_at.desc&limit=100",{headers,signal:AbortSignal.timeout(8000)})
    ]);
-   if(!aw.ok||!ar.ok||!en.ok){res.status(502).json({success:false,error:"Moderation queue could not be loaded."});return;}
-   const [artworks,artists,enquiries]=await Promise.all([aw.json(),ar.json(),en.json()]);
-   res.status(200).json({success:true,data:{artworks,artists,enquiries}});return;
+   if(!aw.ok||!ar.ok||!en.ok||!approved.ok){res.status(502).json({success:false,error:"Moderation queue could not be loaded."});return;}
+   const [artworks,artists,enquiries,approvedArtworks]=await Promise.all([aw.json(),ar.json(),en.json(),approved.json()]);
+   res.status(200).json({success:true,data:{artworks,artists,enquiries,approvedArtworks}});return;
   }
   const body=req.body as Record<string,unknown>|null,action=body?.action,id=body?.id;
   if(!body||Object.keys(body).some(k=>!["action","id","status"].includes(k))||typeof action!=="string"||!UUID.test(String(id??""))){res.status(400).json({success:false,error:"Invalid moderation action."});return;}
