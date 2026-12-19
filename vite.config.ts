@@ -15,6 +15,8 @@ export default defineConfig({
         "category.html",
         "studio.html",
         "enquiry.html",
+        "auctions.html",
+        "admin.html",
       ],
     },
   },

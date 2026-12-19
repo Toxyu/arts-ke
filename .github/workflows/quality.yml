@@ -42,6 +42,8 @@ jobs:
           test -f dist/category.html
           test -f dist/studio.html
           test -f dist/enquiry.html
+          test -f dist/auctions.html
+          test -f dist/admin.html
           find dist/assets -type f | grep -q '\.js$'
   python-quality:
     name: Python catalogue quality tests
