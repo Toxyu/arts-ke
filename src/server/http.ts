@@ -27,7 +27,17 @@ export function applySecurityHeaders(res: ApiResponse): void {
 export function enforceOrigin(req: ApiRequest, res: ApiResponse): boolean {
   const origin = header(req, "origin");
   if (!origin) return true; // Native clients/server-to-server; authentication still required.
-  if (allowedOrigins.has(origin)) {
+  const configured = new Set(allowedOrigins);
+  for (const candidate of [process.env.NEXT_PUBLIC_SITE_URL, process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+    if (!candidate) continue;
+    try {
+      const parsed = new URL(candidate.startsWith("https://") ? candidate : "https://" + candidate);
+      if (parsed.protocol === "https:") configured.add(parsed.origin);
+    } catch {
+      // Ignore malformed deployment metadata; never broaden to a wildcard.
+    }
+  }
+  if (configured.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Headers", "authorization, apikey, content-type");
     res.setHeader("Access-Control-Allow-Methods", "GET, PATCH, OPTIONS");
