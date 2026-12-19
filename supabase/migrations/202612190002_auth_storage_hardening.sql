@@ -30,11 +30,12 @@ for each row execute function private.handle_arts_ke_new_user();
 
 -- Keep moderation fields server-controlled. Users may edit only descriptive artist fields.
 revoke all on public.profiles from anon, authenticated;
-grant select, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
 grant update (display_name, phone, country_code, avatar_path) on public.profiles to authenticated;
 
 revoke all on public.artist_profiles from anon, authenticated;
-grant select, insert on public.artist_profiles to authenticated;
+grant select on public.artist_profiles to authenticated;
+grant insert (user_id, artist_name, biography, disciplines, portfolio_url) on public.artist_profiles to authenticated;
 grant select on public.artist_profiles to anon;
 grant update (artist_name, biography, disciplines, portfolio_url) on public.artist_profiles to authenticated;
 
