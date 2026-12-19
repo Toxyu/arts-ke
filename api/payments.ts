@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, applySecurityHeaders } from "../src/server/http";
+import { ApiRequest, ApiResponse, applySecurityHeaders } from "../src/server/http.js";
 const PROVIDERS = {
   MPESA: { label: "M-Pesa", required: ["MPESA_CONSUMER_KEY", "MPESA_CONSUMER_SECRET", "MPESA_SHORTCODE", "MPESA_PASSKEY", "MPESA_CALLBACK_TOKEN"] },
   CARD: { label: "Visa / Mastercard", required: ["CARD_PROVIDER_SECRET_KEY", "CARD_PROVIDER_WEBHOOK_SECRET"] },

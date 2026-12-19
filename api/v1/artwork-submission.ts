@@ -1,6 +1,6 @@
 import {
   ApiRequest, ApiResponse, applySecurityHeaders, bearerToken, enforceOrigin, getSupabasePublicConfig,
-} from "../../src/server/http";
+} from "../../src/server/http.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   applySecurityHeaders(res);

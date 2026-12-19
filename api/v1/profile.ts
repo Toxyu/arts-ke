@@ -1,7 +1,7 @@
 import {
   ApiRequest, ApiResponse, applySecurityHeaders, bearerToken,
   enforceOrigin, getSupabasePublicConfig,
-} from "../../src/server/http";
+} from "../../src/server/http.js";
 
 type ProfilePatch = { display_name?: string; phone?: string | null; country_code?: string };
 const PROFILE_FIELDS = "id,display_name,phone,country_code,created_at,updated_at";

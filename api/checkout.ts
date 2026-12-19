@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, applySecurityHeaders } from "../src/server/http";
+import { ApiRequest, ApiResponse, applySecurityHeaders } from "../src/server/http.js";
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   applySecurityHeaders(res);
   if (req.method !== "POST") {

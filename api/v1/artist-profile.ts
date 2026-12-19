@@ -1,7 +1,7 @@
 import {
   ApiRequest, ApiResponse, applySecurityHeaders, bearerToken, enforceOrigin,
   getSupabasePublicConfig, verifySupabaseUser,
-} from "../../src/server/http";
+} from "../../src/server/http.js";
 
 const FIELDS = "user_id,artist_name,biography,disciplines,portfolio_url,verification_status,created_at";
 const DISCIPLINES = new Set(["Painting", "Sculpture", "Photography", "Craft", "Digital art", "Mixed media", "Illustration", "Textile", "Ceramics"]);

@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, applySecurityHeaders } from "../src/server/http";
+import { ApiRequest, ApiResponse, applySecurityHeaders } from "../src/server/http.js";
 export default function handler(req: ApiRequest, res: ApiResponse): void {
   applySecurityHeaders(res);
   res.setHeader("Content-Type", "application/json; charset=utf-8");

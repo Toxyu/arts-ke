@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, applySecurityHeaders, getSupabasePublicConfig, header, isAllowedOrigin } from "../src/server/http";
+import { ApiRequest, ApiResponse, applySecurityHeaders, getSupabasePublicConfig, header, isAllowedOrigin } from "../src/server/http.js";
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   applySecurityHeaders(res, "public, max-age=60, stale-while-revalidate=300");
   if (req.method !== "GET") {

@@ -1,7 +1,7 @@
 import {
   ApiRequest, ApiResponse, applySecurityHeaders, bearerToken, enforceOrigin,
   getSupabasePublicConfig, verifySupabaseUser,
-} from "../../src/server/http";
+} from "../../src/server/http.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
