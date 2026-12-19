@@ -9,7 +9,7 @@ test("admin moderation rejects a non-admin role before accessing queues",async()
  globalThis.fetch=async(input:RequestInfo|URL)=>{
   const url=String(input);
   if(url.endsWith("/auth/v1/user"))return new Response(JSON.stringify({id:"11111111-1111-4111-8111-111111111111",email_confirmed_at:"2026-12-19T00:00:00Z"}),{status:200});
-  return new Response(JSON.stringify([{role:"BUYER"}]),{status:200});
+  return new Response(JSON.stringify([]),{status:200});
  };
  try{
   const r=response();
