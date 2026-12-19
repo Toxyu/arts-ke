@@ -40,6 +40,9 @@ jobs:
       - name: Run API contract tests
         run: node --test tests/*.test.js
 
+      - name: Type-check shared TypeScript contracts
+        run: npx --yes --package typescript@5.8.3 tsc --noEmit
+
   python-quality:
     name: Python catalogue quality tests
     runs-on: ubuntu-latest
