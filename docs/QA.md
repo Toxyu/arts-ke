@@ -56,3 +56,11 @@ A prior QA-only record exists:
 - [x] Artist verification is performed only by `moderate_artist_profile`, which checks the caller's ADMIN/SUPER_ADMIN role.
 - [x] Anonymous users cannot insert directly into `enquiries`; the public artist-interest intake remains a separate rate-limited service-role path.
 - [ ] Browser signup and full profile save still require a real, email-confirmed test account; production currently has no registered members.
+
+
+## Auction lifecycle verification — 19 Dec 2026
+- [x] Scheduled auctions automatically become LIVE when their start time is reached.
+- [x] Expired auctions automatically become ENDED when the public auction listing refreshes.
+- [x] PostgreSQL partial unique index prevents one artwork being scheduled in multiple active auctions.
+- [x] Database lifecycle tests exercised scheduled → live → ended transitions and removed all temporary QA records.
+- [x] Database security test confirmed a normal authenticated user cannot change artist verification status.
