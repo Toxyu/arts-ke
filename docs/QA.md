@@ -38,3 +38,14 @@ A prior QA-only record exists:
 - Role: `Artist / creator`
 - ID: `6e751401-a0b1-42b9-a384-4a7987696f00`
 - This is a QA test record, not a customer submission.
+
+
+## Accounts, moderation and auctions — 19 Dec 2026
+- [x] Signup trigger creates `profiles` and BUYER role atomically.
+- [x] Artist profile trigger adds ARTIST role without permitting browser role escalation.
+- [x] Auctions and bids tables have RLS enabled; public users see only published auctions and bidders see only their own bid records.
+- [x] Atomic `place_auction_bid` RPC locks the auction row, checks email confirmation, auction window, minimum increment and self-bidding restrictions.
+- [x] Admin-only policies and API routes protect artist verification, artwork moderation and enquiry queues.
+- [ ] Real signup/email confirmation/profile save and live bid require an authorised test account; production database currently has zero user accounts and zero approved artworks.
+- [ ] First administrator must be explicitly promoted after the intended admin signs up; no admin account was fabricated or silently elevated.
+- [ ] Payment checkout remains disabled until Daraja merchant credentials, callback setup and successful sandbox/production reconciliation are supplied and verified.

@@ -32,3 +32,11 @@ The requested 50% TypeScript allocation is a source-allocation objective. The ex
 - User-owned writes forward the verified caller JWT to PostgREST so RLS remains authoritative.
 - Artist verification, role grants, artwork approval and payment success cannot be set by user-editable metadata or browser input.
 - Private image objects use owner UUID folders and signed URLs for approved public works.
+
+
+## Accounts, moderation and auctions
+
+- A private-schema Auth trigger provisions each new account with a profile and BUYER role; a second trigger adds ARTIST when an artist profile is created. User-editable metadata never grants privileges.
+- Admin-only RLS policies protect artist verification, artwork approval and enquiry management.
+- Timed auctions are stored in PostgreSQL. `place_auction_bid` locks the auction row and enforces confirmed email, open window, minimum increment and no self-bidding in one transaction. Late bids extend closing by two minutes.
+- The public auction UI refreshes from the database. Bidding records bids only; it does not take payment or guarantee settlement. Checkout remains disabled until a real provider is onboarded and verified.

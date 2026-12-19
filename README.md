@@ -15,7 +15,7 @@ ARTS KE is a multi-page TypeScript web application served by Vercel and backed b
 ## Source layout
 
     index.html, auth.html, account.html, category.html
-    studio.html, enquiry.html
+    studio.html, enquiry.html, auctions.html, admin.html
     src/client/       TypeScript browser application
     src/contracts/    Shared API and domain types
     src/server/       Server-only request and security helpers
@@ -36,6 +36,9 @@ ARTS KE is a multi-page TypeScript web application served by Vercel and backed b
 - GET/PUT /api/v1/artist-profile — own artist profile; verification is moderator-controlled
 - POST /api/v1/artwork-submission — authenticated proxy to Supabase Edge Function
 - POST /api/v1/enquiries — verified-user artwork enquiries
+- GET/POST /api/v1/auctions — published auctions and manager scheduling
+- POST /api/v1/auctions with action=bid — atomic, authenticated bidding
+- GET/POST /api/v1/admin — role-protected moderation and auction management
 - POST /api/artist-interest — public, rate-limited interest intake
 - GET /api/artworks — approved artwork catalogue
 - GET /api/payments — provider onboarding status
