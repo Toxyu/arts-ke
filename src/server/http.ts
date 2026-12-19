@@ -26,6 +26,8 @@ export function configuredOrigins(): Set<string> {
   if (process.env.NODE_ENV !== "production") {
     origins.add("http://localhost:3000");
     origins.add("http://127.0.0.1:3000");
+    origins.add("http://localhost:5173");
+    origins.add("http://127.0.0.1:5173");
   }
   return origins;
 }
@@ -36,6 +38,7 @@ export function applySecurityHeaders(res: ApiResponse, cache = "no-store"): void
   res.setHeader("Cache-Control", cache);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 }
 export function enforceOrigin(req: ApiRequest, res: ApiResponse): boolean {
   const origin = header(req, "origin");
@@ -46,7 +49,7 @@ export function enforceOrigin(req: ApiRequest, res: ApiResponse): boolean {
   }
   res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Headers", "authorization, apikey, content-type");
-  res.setHeader("Access-Control-Allow-Methods", "GET, PATCH, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, OPTIONS");
   res.setHeader("Vary", "Origin");
   return true;
 }
@@ -56,6 +59,13 @@ export function bearerToken(req: ApiRequest): string | null {
   return match?.[1] ?? null;
 }
 export interface SupabasePublicConfig { url: string; key: string; }
+export interface VerifiedSupabaseUser {
+  id: string;
+  email?: string;
+  email_confirmed_at?: string | null;
+  created_at?: string;
+  user_metadata?: Record<string, unknown>;
+}
 export function getSupabasePublicConfig(): SupabasePublicConfig | null {
   const rawUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -65,4 +75,16 @@ export function getSupabasePublicConfig(): SupabasePublicConfig | null {
     if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".supabase.co")) return null;
     return { url: parsed.origin, key };
   } catch { return null; }
+}
+export async function verifySupabaseUser(
+  config: SupabasePublicConfig,
+  token: string,
+): Promise<VerifiedSupabaseUser | null> {
+  const response = await fetch(config.url + "/auth/v1/user", {
+    headers: { apikey: config.key, Authorization: "Bearer " + token, Accept: "application/json" },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) return null;
+  const user = await response.json() as VerifiedSupabaseUser;
+  return user && typeof user.id === "string" ? user : null;
 }
