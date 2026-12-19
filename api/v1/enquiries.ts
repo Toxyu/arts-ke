@@ -33,6 +33,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     if (!user || !user.email || !user.email_confirmed_at) {
       res.status(401).json({ success: false, error: "Confirm your email and sign in before sending an enquiry." }); return;
     }
+    const artworkCheck = await fetch(config.url + "/rest/v1/artworks?id=eq." + encodeURIComponent(String(artworkId)) + "&status=eq.APPROVED&select=id", {
+      headers: { apikey: config.key, Authorization: "Bearer " + token, Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!artworkCheck.ok) { res.status(502).json({ success: false, error: "Artwork availability could not be verified." }); return; }
+    const visibleWorks = await artworkCheck.json() as unknown[];
+    if (!Array.isArray(visibleWorks) || visibleWorks.length === 0) {
+      res.status(404).json({ success: false, error: "This artwork is not currently available for enquiry." });
+      return;
+    }
     const displayName = typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name : user.email.split("@")[0];
     const response = await fetch(config.url + "/rest/v1/enquiries?select=id,status,created_at", {
       method: "POST",
