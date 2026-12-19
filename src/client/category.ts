@@ -35,7 +35,7 @@ async function load(): Promise<void> {
     if (!response.ok || !Array.isArray(result.items)) throw new Error("Catalogue unavailable");
     const items = result.items.filter(matches);
     if (!items.length) {
-      grid.innerHTML = '<div class="empty"><div class="eyebrow">Live catalogue</div><h2>No approved ' + esc(selected.name.toLowerCase()) + " listed yet.</h2><p>This category is connected to the ARTS KE catalogue. Works appear after artist submission and moderation.</p><a class=\"button\" href=\"/studio.html\">Open artist studio ↗</a></div>';
+      grid.innerHTML = '<div class="empty"><div class="eyebrow">Live catalogue</div><h2>No approved ' + esc(selected.name.toLowerCase()) + " listed yet.</h2><p>This category is connected to the ARTS KE catalogue. Works appear after artist submission and moderation.</p><a class=\"button\" href=\"/studio.html\">Open artist studio ↗</a></div>";
       return;
     }
     grid.innerHTML = items.map((work) => {
