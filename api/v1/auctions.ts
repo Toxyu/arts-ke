@@ -9,6 +9,8 @@ export default async function handler(req:ApiRequest,res:ApiResponse):Promise<vo
  if(!config){res.status(503).json({success:false,error:"Auction service is not configured."});return;}
  if(req.method==="GET"){
   try{
+   const sync=await fetch(config.url+"/rest/v1/rpc/sync_auction_statuses",{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+config.key,"Content-Type":"application/json",Accept:"application/json"},body:"{}",signal:AbortSignal.timeout(8000)});
+   if(!sync.ok){res.status(502).json({success:false,error:"Auction schedule could not be refreshed."});return;}
    const url=config.url+"/rest/v1/auctions?select="+encodeURIComponent(SELECT)+"&status=in.(SCHEDULED,LIVE,ENDED)&order=starts_at.asc&limit=60";
    const upstream=await fetch(url,{headers:{apikey:config.key,Authorization:"Bearer "+config.key,Accept:"application/json"},signal:AbortSignal.timeout(8000)});
    if(!upstream.ok){res.status(502).json({success:false,error:"Auctions could not be loaded."});return;}
