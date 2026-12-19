@@ -1,7 +1,7 @@
 import { getSupabase, safeReturnPath } from "./supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
 type AuthMode = "login" | "signup" | "recovery";
-type DomControl = HTMLElement & { value: string; disabled: boolean; checked: boolean; files: FileList | null; reset(): void; };
+type DomControl = HTMLElement & { value: string; disabled: boolean; checked: boolean; files: FileList | null; max: string; reset(): void; };
 const $ = (id: string): DomControl => {
   const element = document.getElementById(id);
   if (!element) throw new Error("Missing page element: " + id);

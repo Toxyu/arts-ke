@@ -1,6 +1,6 @@
 import { getSupabase } from "./supabase";
 import type { PublicArtwork, PaymentReadiness } from "../contracts/marketplace";
-type DomControl = HTMLElement & { value: string; disabled: boolean; checked: boolean; files: FileList | null; reset(): void; };
+type DomControl = HTMLElement & { value: string; disabled: boolean; checked: boolean; files: FileList | null; max: string; reset(): void; };
 const $ = (id: string): DomControl => {
   const element = document.getElementById(id);
   if (!element) throw new Error("Missing page element: " + id);
