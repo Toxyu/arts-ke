@@ -34,7 +34,7 @@ function validate(input: unknown): Record<string, unknown> | null {
   if (dimensions && dimensions.length > 120) return null;
   if (year !== null && (!Number.isInteger(year) || year < 1000 || year > new Date().getUTCFullYear())) return null;
   if (price !== null && (!Number.isSafeInteger(price) || price < 0)) return null;
-  const currency = body.currency === "USD" ? "USD" : body.currency === "KES" || body.currency == null ? "KES" : null;
+  const currency = body.currency === "USD" ? "USD" : body.currency === "EUR" ? "EUR" : body.currency === "KES" || body.currency == null ? "KES" : null;
   if (!currency) return null;
   if (body.ownership_declaration !== true) return null;
   return {

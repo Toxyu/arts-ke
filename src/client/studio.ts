@@ -40,6 +40,7 @@ async function init(): Promise<void> {
     if (!user) { location.replace("/auth.html?mode=login&next=%2Fstudio.html"); return; }
     if (!user.email_confirmed_at) { status("studioStatus", "Confirm your email before creating an artist profile or submitting artwork.", "error"); return; }
     currentUserId = user.id;
+    $("yearCreated").max = String(new Date().getFullYear());
     $("signedInAs").textContent = user.email || "Signed in";
     await loadArtistProfile();
     await loadSubmissions();
