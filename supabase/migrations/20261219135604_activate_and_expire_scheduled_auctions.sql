@@ -1,16 +1,30 @@
 begin;
-create unique index if not exists auctions_one_active_per_artwork on public.auctions(artwork_id) where status in('SCHEDULED','LIVE');
+create unique index if not exists auctions_one_active_per_artwork
+on public.auctions(artwork_id)
+where status in('SCHEDULED','LIVE');
+
 create or replace function public.sync_auction_statuses()
-returns void language plpgsql security definer set search_path='' as $$
+returns void
+language plpgsql
+security definer
+set search_path=''
+as $$
 begin
- update public.auctions set status='ENDED',updated_at=now() where status in('SCHEDULED','LIVE') and ends_at<=now();
- update public.auctions set status='LIVE',updated_at=now() where status='SCHEDULED' and starts_at<=now() and ends_at>now();
-end; $$;
+ update public.auctions set status='ENDED',updated_at=now()
+ where status in('SCHEDULED','LIVE') and ends_at<=now();
+ update public.auctions set status='LIVE',updated_at=now()
+ where status='SCHEDULED' and starts_at<=now() and ends_at>now();
+end;
+$$;
 revoke all on function public.sync_auction_statuses() from public,authenticated;
 grant execute on function public.sync_auction_statuses() to anon;
+
 create or replace function public.place_auction_bid(p_auction_id uuid,p_amount_minor bigint)
 returns table(bid_id uuid,highest_bid_minor bigint,ends_at timestamptz)
-language plpgsql security definer set search_path='' as $$
+language plpgsql
+security definer
+set search_path=''
+as $$
 declare v_user_id uuid; v_email_confirmed_at timestamptz; v_auction public.auctions%rowtype; v_minimum bigint; v_bid_id uuid; v_new_end timestamptz;
 begin
  v_user_id:=auth.uid();
@@ -29,7 +43,8 @@ begin
  v_new_end:=case when v_auction.ends_at-now()<=interval '2 minutes' then v_auction.ends_at+interval '2 minutes' else v_auction.ends_at end;
  update public.auctions set status='LIVE',highest_bid_minor=p_amount_minor,highest_bidder_user_id=v_user_id,ends_at=v_new_end,updated_at=now() where id=v_auction.id;
  return query select v_bid_id,p_amount_minor,v_new_end;
-end; $$;
+end;
+$$;
 revoke all on function public.place_auction_bid(uuid,bigint) from public,anon;
 grant execute on function public.place_auction_bid(uuid,bigint) to authenticated;
 commit;
