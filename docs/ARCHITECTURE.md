@@ -40,3 +40,7 @@ The requested 50% TypeScript allocation is a source-allocation objective. The ex
 - Admin-only RLS policies protect artist verification, artwork approval and enquiry management.
 - Timed auctions are stored in PostgreSQL. `place_auction_bid` locks the auction row and enforces confirmed email, open window, minimum increment and no self-bidding in one transaction. Late bids extend closing by two minutes.
 - The public auction UI refreshes from the database. Bidding records bids only; it does not take payment or guarantee settlement. Checkout remains disabled until a real provider is onboarded and verified.
+
+
+## Privilege boundaries
+Artist profile owner writes are limited by PostgreSQL column grants to the artist name, biography, disciplines and portfolio URL. The verification status column is not writable by normal authenticated clients; the dedicated `moderate_artist_profile` function checks ADMIN/SUPER_ADMIN from `user_roles` before changing it. Anonymous direct inserts into `enquiries` are revoked; the public artist-interest form uses its separate rate-limited Edge Function.

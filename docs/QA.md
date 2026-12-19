@@ -49,3 +49,10 @@ A prior QA-only record exists:
 - [ ] Real signup/email confirmation/profile save and live bid require an authorised test account; production database currently has zero user accounts and zero approved artworks.
 - [ ] First administrator must be explicitly promoted after the intended admin signs up; no admin account was fabricated or silently elevated.
 - [ ] Payment checkout remains disabled until Daraja merchant credentials, callback setup and successful sandbox/production reconciliation are supplied and verified.
+
+
+## Privilege hardening — 19 Dec 2026
+- [x] Verified that authenticated users cannot INSERT or UPDATE `artist_profiles.verification_status` at the PostgreSQL column-privilege layer.
+- [x] Artist verification is performed only by `moderate_artist_profile`, which checks the caller's ADMIN/SUPER_ADMIN role.
+- [x] Anonymous users cannot insert directly into `enquiries`; the public artist-interest intake remains a separate rate-limited service-role path.
+- [ ] Browser signup and full profile save still require a real, email-confirmed test account; production currently has no registered members.
