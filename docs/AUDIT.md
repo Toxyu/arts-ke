@@ -40,17 +40,20 @@ Audit date: 2026-12-19
 
 ## Verified release evidence
 
-- Main source commit: `e3d7be4f8f6badecddbaff3f5b95e5e8435dc48f`.
+- Main source commit: `ba1e382eebd55ea51855e61772f556facbafdd31`.
 - Runtime production deployment: `dc81811f344063e5d1cdf86f9252c8f3c88b6179` (the merged database-hardening PR adds migrations and documentation, not application runtime code).
 - GitHub Actions for the hardening PR passed TypeScript type-checking, API contract tests, Vite production build/output verification and Python catalogue quality tests.
 - Live homepage, health endpoint and public auction API returned HTTP 200 after the role-helper change.
 - Supabase logs confirmed the schedule Edge Function request returned HTTP 200 and its privileged RPC call returned HTTP 204.
 - Database privilege checks confirmed anon/authenticated cannot execute the scheduler RPC while service_role can.
-- All 11 new indexes were confirmed in `pg_indexes`.
+- All 11 new foreign-key indexes were confirmed in `pg_indexes`.
+- All 15 migration files in `supabase/migrations` now match the production `supabase_migrations.schema_migrations` version/name ledger exactly; there are no missing or extra files.
+- The private `artworks` bucket is tracked at 10 MiB with JPEG, PNG, WebP and AVIF support, matching the studio upload validation.
+- `artist-interest` Edge Function is active at version 5. Its RPC argument matches the production `p_identity_hash` signature; the rate-limit function was tested for five allowed attempts and rejection of the sixth. The temporary test row was removed.
 
 ## Not yet verified end-to-end
 
-The live database currently has no registered user, artist profile, approved artwork or auction records. Therefore this audit does not claim a complete browser-driven signup-to-dashboard, artist-upload-to-moderation, enquiry-persistence or real-bid journey. Those require dedicated test accounts and real records, followed by cleanup.
+The live database currently has no registered user, artist profile, approved artwork or auction records. It has one existing artist-interest record. Therefore this audit does not claim a complete browser-driven signup-to-dashboard, artist-upload-to-moderation, enquiry-persistence, artist-interest submission or real-bid journey. Those require dedicated test accounts and real records, followed by cleanup.
 
 A public HTTP 200 proves the route responds; it does not prove all user workflows. Keep each workflow labelled as not tested until it is exercised with a real account.
 
