@@ -27,7 +27,20 @@ export default async function handler(req:ApiRequest,res:ApiResponse):Promise<vo
  const token=bearerToken(req);
  if(!token){res.status(401).json({success:false,error:"Sign in to create an auction."});return;}
  const body=req.body as Record<string,unknown>|null;
- if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).some(key=>!["artwork_id","starts_at","ends_at","starting_bid_minor","reserve_price_minor","min_increment_minor","currency"].includes(key))){res.status(400).json({success:false,error:"Invalid auction details."});return;}
+ if(body?.action==="bid"){
+  const auctionId=body.auction_id,amount=Number(body.amount_minor);
+  if(Object.keys(body).some(key=>!["action","auction_id","amount_minor"].includes(key))||!UUID.test(String(auctionId??""))||!Number.isSafeInteger(amount)||amount<=0){res.status(400).json({success:false,error:"Enter a valid auction and bid amount."});return;}
+  try{
+   const user=await verifySupabaseUser(config,token);
+   if(!user||!user.email_confirmed_at){res.status(401).json({success:false,error:"Confirm your email before bidding."});return;}
+   const bid=await fetch(config.url+"/rest/v1/rpc/place_auction_bid",{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+token,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({p_auction_id:auctionId,p_amount_minor:amount}),signal:AbortSignal.timeout(10000)});
+   const result=await bid.json().catch(()=>({})) as unknown;
+   if(!bid.ok){const detail=typeof result==="object"&&result!==null&&"message" in result?String((result as {message:unknown}).message):"Your bid could not be accepted.";res.status(bid.status===401?401:bid.status===403?403:bid.status===404?404:409).json({success:false,error:detail});return;}
+   res.status(201).json({success:true,data:Array.isArray(result)?result[0]:result});
+  }catch(error){console.error("auction-bid",error instanceof Error?error.name:"unknown");res.status(502).json({success:false,error:"Bidding service is temporarily unavailable."});}
+  return;
+ }
+ if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).some(key=>!["action","artwork_id","starts_at","ends_at","starting_bid_minor","reserve_price_minor","min_increment_minor","currency"].includes(key))){res.status(400).json({success:false,error:"Invalid auction details."});return;}
  if(!UUID.test(String(body.artwork_id??""))){res.status(400).json({success:false,error:"Choose a valid approved artwork."});return;}
  const start=Date.parse(String(body.starts_at??"")),end=Date.parse(String(body.ends_at??"")),now=Date.now();
  const starting=Number(body.starting_bid_minor),increment=body.min_increment_minor===undefined?100:Number(body.min_increment_minor);
