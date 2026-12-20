@@ -28,6 +28,34 @@ function clock(): void {
   $("navDate").textContent = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(now);
   $("timezone").textContent = (Intl.DateTimeFormat().resolvedOptions().timeZone || "Local time zone") + " · " + (Intl.DateTimeFormat().resolvedOptions().locale || "Browser locale");
 }
+
+async function loadProfileArtworkCategories(userId: string): Promise<void> {
+  const target = $("profileArtworkCategories");
+  try {
+    const { data, error } = await client!.from("artworks")
+      .select("category,status")
+      .eq("artist_user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    const counts = new Map<string, number>();
+    for (const item of data || []) {
+      const category = String((item as { category?: string }).category || "").trim();
+      if (category) counts.set(category, (counts.get(category) || 0) + 1);
+    }
+    if (!counts.size) {
+      target.innerHTML = '<p class="hint">No artwork categories yet. Your submissions will appear here.</p>';
+      return;
+    }
+    target.innerHTML = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([category, count]) => '<span class="profile-category"><span>' + category.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] || c)) + '</span><strong>' + count + '</strong></span>')
+      .join("");
+  } catch {
+    target.textContent = "Your artwork categories are temporarily unavailable.";
+  }
+}
+
 async function init(): Promise<void> {
   try {
     client = await getSupabase();
@@ -41,6 +69,7 @@ async function init(): Promise<void> {
     ]);
     if (roleResult.error) throw roleResult.error;
     const profile = profileResult.data;
+    void loadProfileArtworkCategories(user.id);
     const roles = (roleResult.data || []).map((row: { role: string }) => row.role);
     const primaryRole = roles.includes("SUPER_ADMIN") ? "SUPER ADMIN" : roles.includes("ADMIN") ? "ADMIN" : roles.includes("ARTIST") ? "ARTIST" : roles.includes("ARTIST_REPRESENTATIVE") ? "ARTIST REPRESENTATIVE" : roles.includes("AUCTION_MANAGER") ? "AUCTION MANAGER" : "BUYER";
     const name = profile.display_name || user.user_metadata?.display_name || user.email?.split("@")[0] || "ARTS KE member";
