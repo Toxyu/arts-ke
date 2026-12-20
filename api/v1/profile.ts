@@ -64,7 +64,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     let body: string | undefined;
     if (req.method === "PATCH" && patch) {
       method = "PATCH";
-      body = JSON.stringify({ ...patch, updated_at: new Date().toISOString() });
+      body = JSON.stringify(patch);
     }
     const profileResponse = await fetch(config.url + "/rest/v1/profiles" + query, {
       method,
