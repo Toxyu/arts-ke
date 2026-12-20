@@ -69,7 +69,7 @@ async function init(): Promise<void> {
     ]);
     if (roleResult.error) throw roleResult.error;
     const profile = profileResult.data;
-    await loadProfileArtworkCategories(user.id);
+    void loadProfileArtworkCategories(user.id);
     const roles = (roleResult.data || []).map((row: { role: string }) => row.role);
     const primaryRole = roles.includes("SUPER_ADMIN") ? "SUPER ADMIN" : roles.includes("ADMIN") ? "ADMIN" : roles.includes("ARTIST") ? "ARTIST" : roles.includes("ARTIST_REPRESENTATIVE") ? "ARTIST REPRESENTATIVE" : roles.includes("AUCTION_MANAGER") ? "AUCTION MANAGER" : "BUYER";
     const name = profile.display_name || user.user_metadata?.display_name || user.email?.split("@")[0] || "ARTS KE member";
